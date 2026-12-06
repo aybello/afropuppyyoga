@@ -107,6 +107,11 @@ function buildHtml(opts: {
   <title>${opts.title}</title>
   <meta name="description" content="${opts.description}" />
   <link rel="canonical" href="${opts.canonical}" />
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64 96x96" href="/apy-favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="${opts.title}" />
   <meta property="og:description" content="${opts.description}" />

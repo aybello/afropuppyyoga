@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import express from "express";
 import ts from "typescript";
 import { createServer, type Server } from "node:http";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { serveStatic } from "./_core/vite";
@@ -13,12 +13,27 @@ let server: Server;
 let origin: string;
 let dir: string;
 const template = readFileSync(process.env.SEO_TEST_BUILT_INDEX || new URL("../client/index.html", import.meta.url), "utf8");
+const publicRoutes = ["/", "/puppy-yoga-kitchener", "/puppy-yoga-hamilton", "/puppy-yoga-oakville", "/puppy-yoga-guelph", "/corporate-puppy-yoga", "/private-puppy-yoga-events", "/private-events/quote", "/careers", "/ethics", "/loyalty", "/partnerships"];
+const faviconLinks = [
+  '<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64 96x96" href="/apy-favicon.ico" />',
+  '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />',
+  '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />',
+  '<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />',
+  '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />',
+];
+const faviconFiles = ["apy-favicon.ico", "favicon-32x32.png", "favicon-16x16.png", "favicon-96x96.png", "apple-touch-icon.png"];
+const faviconAgents = ["Googlebot", "Googlebot-Image/1.0", "Mozilla/5.0"];
+const faviconRequests = faviconAgents.flatMap(agent => faviconFiles.map(file => ({ agent, file })));
 
 beforeAll(async () => {
   dir = mkdtempSync(path.join(tmpdir(), "apy-spa-test-"));
   mkdirSync(path.join(dir, "assets"));
   writeFileSync(path.join(dir, "index.html"), template);
   writeFileSync(path.join(dir, "assets", "app.js"), "asset-ok");
+  // Use the shipped branded images, not fixture bytes or the platform's /favicon.ico.
+  for (const file of faviconFiles) {
+    copyFileSync(new URL(`../client/public/${file}`, import.meta.url), path.join(dir, file));
+  }
   const app = express();
   // Model upstream index.ts behavior and verify the actual SEO and static
   // middleware in their real order without starting the database-backed server.
@@ -88,6 +103,21 @@ describe("SPA document routing over HTTP", () => {
     expect(result.dynamic).toHaveLength(2);
     expect(result.dynamic.join(" ")).toMatch(/dynamic path/);
     expect(result.dynamic.join(" ")).toMatch(/spread props/);
+  });
+  it.each(publicRoutes)("serves identical branded favicon declarations in browser and crawler heads for %s", async url => {
+    const declarations: string[][] = [];
+    for (const agent of ["Mozilla/5.0", "Googlebot"]) {
+      const response = await get(url, { headers: { "user-agent": agent } });
+      expect(response.status, `${agent} ${url}`).toBe(200);
+      const html = await response.text();
+      const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
+      expect(head, `${agent} ${url}`).toBeDefined();
+      const icons = head?.match(/<link\b(?=[^>]*\brel=["'](?:icon|apple-touch-icon)["'])[^>]*>/gi) || [];
+      expect([...icons].sort(), `${agent} ${url}`).toEqual([...faviconLinks].sort());
+      expect(html).not.toMatch(/<link\b(?=[^>]*\brel=["']icon["'])(?=[^>]*\bhref=["']\/favicon\.ico["'])[^>]*>/i);
+      declarations.push(icons);
+    }
+    expect(declarations[1]).toEqual(declarations[0]);
   });
   it("serves identical crawler snapshots for encoded mixed-case GET and HEAD, and refuses explicit noindex", async () => {
     for (const url of ["/PUPPY-YOGA-GUEL%70H", "/Puppy-Yoga-Guelph/?x=1"]) {
@@ -215,6 +245,66 @@ describe("SPA document routing over HTTP", () => {
     expect(await asset.text()).toBe("asset-ok");
     expect(asset.headers.get("cache-control")).toContain("immutable");
     expect((await get("/assets/missing.js")).status).toBe(404);
+  });
+  it.each([
+    { file: "favicon-32x32.png", size: 32 },
+    { file: "favicon-16x16.png", size: 16 },
+    { file: "favicon-96x96.png", size: 96 },
+    { file: "apple-touch-icon.png", size: 180 },
+  ])("ships a valid $size x $size PNG header for $file", ({ file, size }) => {
+    const bytes = readFileSync(new URL(`../client/public/${file}`, import.meta.url));
+    expect(bytes.length).toBeGreaterThanOrEqual(33);
+    expect(bytes.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    expect(bytes.readUInt32BE(8)).toBe(13);
+    expect(bytes.toString("ascii", 12, 16)).toBe("IHDR");
+    expect(bytes.readUInt32BE(16)).toBe(size);
+    expect(bytes.readUInt32BE(20)).toBe(size);
+  });
+  it("ships exactly the declared 16, 32, 48, 64 and 96 pixel ICO directory entries", () => {
+    const bytes = readFileSync(new URL("../client/public/apy-favicon.ico", import.meta.url));
+    expect(bytes.length).toBeGreaterThanOrEqual(6);
+    expect(bytes.readUInt16LE(0)).toBe(0);
+    expect(bytes.readUInt16LE(2)).toBe(1);
+    const count = bytes.readUInt16LE(4);
+    expect(count).toBe(5);
+    expect(bytes.length).toBeGreaterThanOrEqual(6 + count * 16);
+    const dimensions = Array.from({ length: count }, (_, index) => {
+      const offset = 6 + index * 16;
+      const width = bytes[offset] || 256;
+      const height = bytes[offset + 1] || 256;
+      const imageLength = bytes.readUInt32LE(offset + 8);
+      const imageOffset = bytes.readUInt32LE(offset + 12);
+      expect(imageLength).toBeGreaterThan(0);
+      expect(imageOffset).toBeGreaterThanOrEqual(6 + count * 16);
+      expect(imageOffset + imageLength).toBeLessThanOrEqual(bytes.length);
+      return [width, height];
+    }).sort((a, b) => a[0] - b[0]);
+    expect(dimensions).toEqual([[16, 16], [32, 32], [48, 48], [64, 64], [96, 96]]);
+  });
+  it.each(faviconRequests)("serves actual $file bytes and image MIME for GET and HEAD to $agent", async ({ agent, file }) => {
+    const expected = readFileSync(new URL(`../client/public/${file}`, import.meta.url));
+    const headers = { "user-agent": agent };
+    const response = await get(`/${file}`, { headers });
+    const head = await get(`/${file}`, { method: "HEAD", headers });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toMatch(file.endsWith(".ico") ? /^image\/(?:x-icon|vnd\.microsoft\.icon)(?:;|$)/i : /^image\/png(?:;|$)/i);
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(expected);
+    expect(response.headers.get("content-length")).toBe(String(expected.length));
+    expect(head.status).toBe(200);
+    expect(head.headers.get("content-type")).toBe(response.headers.get("content-type"));
+    expect(head.headers.get("content-length")).toBe(String(expected.length));
+    expect((await head.arrayBuffer()).byteLength).toBe(0);
+  });
+  it.each(faviconAgents)("returns 404 rather than a SPA document for missing favicons to %s", async agent => {
+    for (const url of ["/missing-favicon.ico", "/favicon-missing.png", "/favicon.ico"]) {
+      const headers = { "user-agent": agent };
+      const response = await get(url, { headers });
+      const head = await get(url, { method: "HEAD", headers });
+      expect(response.status, url).toBe(404);
+      expect(await response.text(), url).not.toContain('id="root"');
+      expect(head.status, url).toBe(404);
+      expect((await head.arrayBuffer()).byteLength, url).toBe(0);
+    }
   });
   it("preserves non-GET fallback behavior and returns 404 for HEAD unknown", async () => {
     expect((await get("/unknown", { method: "POST" })).status).toBe(200);

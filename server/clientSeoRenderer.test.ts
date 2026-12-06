@@ -7,6 +7,22 @@ import { getPublicSeoSnapshot, seoRenderMiddleware } from "./seoRenderer";
 const template = readFileSync(new URL("../client/index.html", import.meta.url), "utf8");
 const routes = ["/", "/puppy-yoga-kitchener", "/puppy-yoga-hamilton", "/puppy-yoga-oakville", "/puppy-yoga-guelph", "/corporate-puppy-yoga", "/private-puppy-yoga-events", "/private-events/quote", "/careers", "/ethics", "/loyalty", "/partnerships"];
 const links = ["/puppy-yoga-kitchener", "/puppy-yoga-hamilton", "/puppy-yoga-oakville", "/puppy-yoga-guelph", "/corporate-puppy-yoga", "/private-puppy-yoga-events", "/private-events/quote"];
+const faviconLinks = [
+  '<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64 96x96" href="/apy-favicon.ico" />',
+  '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />',
+  '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />',
+  '<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />',
+  '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />',
+];
+
+function expectFaviconHead(document: string) {
+  const head = document.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
+  expect(head).toBeDefined();
+  const declarations = head?.match(/<link\b(?=[^>]*\brel=["'](?:icon|apple-touch-icon)["'])[^>]*>/gi) || [];
+  expect([...declarations].sort()).toEqual([...faviconLinks].sort());
+  expect(document).not.toMatch(/<link\b(?=[^>]*\brel=["']icon["'])(?=[^>]*\bhref=["']\/favicon\.ico["'])[^>]*>/i);
+  return declarations;
+}
 
 function crawl(path: string) {
   let output = "";
@@ -23,6 +39,19 @@ function crawl(path: string) {
 }
 
 describe("public initial-document SEO", () => {
+  it("declares the branded favicon assets inside the browser template head", () => {
+    expectFaviconHead(template);
+  });
+  it.each(routes)("keeps exact browser and crawler favicon head parity for %s", path => {
+    const browserLinks = expectFaviconHead(renderClientSeoHead(template, path));
+    const snapshot = getPublicSeoSnapshot(path)!;
+    expect(snapshot).toBeDefined();
+    expect(expectFaviconHead(snapshot)).toEqual(browserLinks);
+    const crawler = crawl(path);
+    expect(crawler.status).toBe(200);
+    expect(crawler.next).not.toHaveBeenCalled();
+    expect(expectFaviconHead(crawler.output)).toEqual(browserLinks);
+  });
   it.each(routes)("keeps the actual SPA and a single route canonical for %s", path => {
     const result = renderClientSeoHead(template, path);
     const snapshot = getPublicSeoSnapshot(path)!;
