@@ -94,6 +94,8 @@ describe("actual homepage portrait recovery", () => {
     expect(source).toContain("The photo could not load.");
     expect(source).toContain("Retry photo");
     expect(source).toContain("heroImageIndex < 3");
-    expect(source).toContain('onLoad={() => document.documentElement.classList.remove("home-pending")}');
+    expect(source).toContain('document.documentElement.classList.remove("home-pending")');
+    expect(source).toContain('setLoadedHeroImage(heroImage)');
+    expect(source).toContain('primaryReady={!heroImageFailed && loadedHeroImage === heroImage}');
   });
 });

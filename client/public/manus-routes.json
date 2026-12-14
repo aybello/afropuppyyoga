@@ -1,0 +1,169 @@
+{
+  "routes": [
+    {
+      "path": "/"
+    },
+    {
+      "path": "/predictor"
+    },
+    {
+      "path": "/breeder-calculator"
+    },
+    {
+      "path": "/submit-invoice"
+    },
+    {
+      "path": "/admin/invoices"
+    },
+    {
+      "path": "/admin/applications"
+    },
+    {
+      "path": "/admin/partnerships"
+    },
+    {
+      "path": "/admin/staff-training"
+    },
+    {
+      "path": "/careers"
+    },
+    {
+      "path": "/staff"
+    },
+    {
+      "path": "/staff/training"
+    },
+    {
+      "path": "/staff/documents"
+    },
+    {
+      "path": "/staff/get-started"
+    },
+    {
+      "path": "/partnerships"
+    },
+    {
+      "path": "/staff-login"
+    },
+    {
+      "path": "/staff-access"
+    },
+    {
+      "path": "/admin/run-apy"
+    },
+    {
+      "path": "/admin/staff"
+    },
+    {
+      "path": "/sign"
+    },
+    {
+      "path": "/private-events/quote"
+    },
+    {
+      "path": "/admin/private-events"
+    },
+    {
+      "path": "/admin/breeders"
+    },
+    {
+      "path": "/admin/puppy-schedule"
+    },
+    {
+      "path": "/admin/schedule-calendar"
+    },
+    {
+      "path": "/admin/refunds"
+    },
+    {
+      "path": "/admin/cancellation"
+    },
+    {
+      "path": "/admin/sms-broadcast"
+    },
+    {
+      "path": "/admin/sms-inbox"
+    },
+    {
+      "path": "/admin/review-texts"
+    },
+    {
+      "path": "/admin/revenue"
+    },
+    {
+      "path": "/admin/quickbooks"
+    },
+    {
+      "path": "/admin/meta-campaigns"
+    },
+    {
+      "path": "/admin/employees"
+    },
+    {
+      "path": "/staff/revenue-dashboard"
+    },
+    {
+      "path": "/admin/employee-directory"
+    },
+    {
+      "path": "/admin/breeder-leads/:id"
+    },
+    {
+      "path": "/admin/staff-availability"
+    },
+    {
+      "path": "/admin/breeder-leads"
+    },
+    {
+      "path": "/breeder-availability"
+    },
+    {
+      "path": "/loyalty"
+    },
+    {
+      "path": "/ethics"
+    },
+    {
+      "path": "/privacy"
+    },
+    {
+      "path": "/terms"
+    },
+    {
+      "path": "/refund-policy"
+    },
+    {
+      "path": "/quickbooks-disconnect"
+    },
+    {
+      "path": "/puppy-yoga-kitchener"
+    },
+    {
+      "path": "/puppy-yoga-hamilton"
+    },
+    {
+      "path": "/puppy-yoga-oakville"
+    },
+    {
+      "path": "/puppy-yoga-guelph"
+    },
+    {
+      "path": "/kitchener"
+    },
+    {
+      "path": "/hamilton"
+    },
+    {
+      "path": "/oakville"
+    },
+    {
+      "path": "/corporate-puppy-yoga"
+    },
+    {
+      "path": "/private-puppy-yoga-events"
+    },
+    {
+      "path": "/admin-login"
+    }
+  ]
+}

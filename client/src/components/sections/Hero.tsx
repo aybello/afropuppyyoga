@@ -1,12 +1,13 @@
 /* Homepage hero — approved ivory editorial layout with authentic APY photography. */
 import { BOOK_URL } from "@/const";
-import { useReducer, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { ChevronDownIcon } from "@/components/PublicIcons";
 import { trackCTAClick } from "@/hooks/useAnalytics";
 import LocalDogsImpact from "@/components/sections/LocalDogsImpact";
 import { handleHomeSectionClick, homeSectionHref, scrollToHomeSection } from "@/components/homeSectionNavigation";
 import { FIVE_STAR_REVIEW_COUNT } from "@shared/reviewMetrics";
 import { heroImageReducer, heroImageSource, INITIAL_HERO_IMAGE_STATE, type HeroImageState } from "@shared/heroImage";
+import HeroPhotoRotation from "@/components/HeroPhotoRotation";
 
 // Partner logos remain in their original colors and at their approved display sizes.
 const trustedBy: ReadonlyArray<{ name: string; src: string; height: number; optimized?: string; background?: string }> = [
@@ -58,6 +59,11 @@ export default function Hero({ initialHeroImageState = INITIAL_HERO_IMAGE_STATE 
   const heroImageIndex = heroImageState.index;
   const heroImageFailed = heroImageState.failed;
   const heroImage = heroImageSource(heroImageState);
+  const [loadedHeroImage, setLoadedHeroImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (heroImageFailed) document.documentElement.classList.remove("home-pending");
+  }, [heroImageFailed]);
 
   const scrollToExperience = () => {
     scrollToHomeSection("#experience");
@@ -120,7 +126,7 @@ export default function Hero({ initialHeroImageState = INITIAL_HERO_IMAGE_STATE 
           </p>
         </div>
 
-        <div className="relative w-full max-w-xl mx-auto overflow-hidden rounded-t-[50%] bg-[#FDE9EF] aspect-[3/4] lg:aspect-[4/5] lg:col-start-2 lg:row-start-1 lg:row-span-2">
+        <HeroPhotoRotation primaryReady={!heroImageFailed && loadedHeroImage === heroImage} primaryIsGolden={heroImageIndex >= 3} className="relative w-full max-w-xl mx-auto overflow-hidden rounded-t-[50%] bg-[#FDE9EF] aspect-[3/4] lg:aspect-[4/5] lg:col-start-2 lg:row-start-1 lg:row-span-2">
           {!heroImageFailed && (
             <img
               key={heroImage}
@@ -131,7 +137,10 @@ export default function Hero({ initialHeroImageState = INITIAL_HERO_IMAGE_STATE 
               loading="eager"
               decoding="async"
               fetchPriority="high"
-              onLoad={() => document.documentElement.classList.remove("home-pending")}
+              onLoad={() => {
+                document.documentElement.classList.remove("home-pending");
+                setLoadedHeroImage(heroImage);
+              }}
               onError={() => {
                 document.documentElement.classList.remove("home-pending");
                 dispatchHeroImage({ type: "error", index: heroImageIndex, cycle: heroImageState.cycle });
@@ -151,7 +160,7 @@ export default function Hero({ initialHeroImageState = INITIAL_HERO_IMAGE_STATE 
               </button>
             </div>
           )}
-        </div>
+        </HeroPhotoRotation>
         <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
           <LocalDogsImpact />
         </div>
