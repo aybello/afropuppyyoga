@@ -32,7 +32,14 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
     mounted.current = true;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: Connection }).connection;
-    const updatePreference = () => setEnabled(!motion.matches && !connection?.saveData);
+    const updatePreference = () => {
+      const allowRotation = !motion.matches && !connection?.saveData;
+      setEnabled(allowRotation);
+      if (!allowRotation) {
+        setActive(0);
+        setPrevious(null);
+      }
+    };
     const updateVisibility = () => setVisible(document.visibilityState === "visible");
     updatePreference();
     updateVisibility();

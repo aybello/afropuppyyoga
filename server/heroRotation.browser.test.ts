@@ -139,6 +139,31 @@ describeBrowser("homepage photo rotation runtime", () => {
     } finally { await context.close(); }
   }, 30_000);
 
+  it("restores the static first photo when reduced motion or data saving is enabled mid-rotation", async () => {
+    const { context, page, hero } = await load();
+    try {
+      await page.clock.runFor(5100);
+      expect(await hero.getAttribute("data-hero-photo")).not.toBe("0");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect.poll(() => hero.getAttribute("data-hero-photo")).toBe("0");
+      await page.clock.runFor(11000);
+      expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.waitForTimeout(50);
+      await page.clock.runFor(5100);
+      expect(await hero.getAttribute("data-hero-photo")).not.toBe("0");
+      await page.evaluate(() => {
+        const connection = (navigator as Navigator & { connection: EventTarget & { saveData: boolean } }).connection;
+        Object.defineProperty(connection, "saveData", { configurable: true, value: true });
+        connection.dispatchEvent(new Event("change"));
+      });
+      await expect.poll(() => hero.getAttribute("data-hero-photo")).toBe("0");
+      await page.clock.runFor(11000);
+      expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(await hero.getByRole("button").count()).toBe(0);
+    } finally { await context.close(); }
+  }, 30_000);
+
   it("never advances to an alternate while it is still loading", async () => {
     const { context, page, hero, releaseAlternates } = await load({ delayAlternates: true });
     try {
