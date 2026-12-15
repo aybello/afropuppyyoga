@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export const HERO_ROTATION_INTERVAL = 5000;
+export const HERO_ROTATION_INTERVAL = 2000;
 export const HERO_FADE_DURATION = 600;
 export const EXTRA_HERO_PHOTOS = [
   { src: "/manus-storage/public/apy-hero-golden_eaf800cc.webp", alt: "Smiling guest holding a Golden Retriever puppy at AfroPuppyYoga", width: 937, height: 1250 },
@@ -21,7 +21,6 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [inView, setInView] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [ready, setReady] = useState<number[]>([]);
@@ -61,7 +60,7 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
   }, []);
 
   const slides = [0, ...ready.filter(index => !(primaryIsGolden && index === 1))];
-  const canRotate = primaryReady && enabled && visible && inView && !paused && !hovered && !focused && slides.length > 1;
+  const canRotate = primaryReady && enabled && visible && inView && !hovered && !focused && slides.length > 1;
   // A fresh dwell after resume prevents an immediate or catch-up transition.
   useEffect(() => {
     if (!canRotate) return;
@@ -110,13 +109,6 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
             zIndex: active === index ? 2 : 1,
             transition: enabled ? `opacity ${HERO_FADE_DURATION}ms ease-in-out` : "none" }} />;
       })}
-      {primaryReady && enabled && slides.length > 1 && <button type="button"
-        onClick={() => setPaused(value => !value)}
-        aria-label={paused ? "Resume photo rotation" : "Pause photo rotation"}
-        aria-pressed={paused}
-        className="absolute bottom-3 right-3 z-10 min-h-11 min-w-11 rounded-full border border-[#EBCDD5] bg-[#FEFAF4] px-4 py-2 font-body text-xs font-semibold text-[#34221D] hover:bg-[#FDE9EF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B83F67]">
-        {paused ? "Resume photos" : "Pause photos"}
-      </button>}
     </div>
   );
 }
