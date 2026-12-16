@@ -51,10 +51,10 @@ export function estimatePrivateEventBudget(input: {
       const band = PRIVATE_EVENT_PACKAGE_BANDS[p.packagePreference];
       add(`${band.name}: one 60-minute studio yoga session`, band.min, band.max);
     } else if (p.experience === "puppy_yoga") add("Core puppy yoga: first 60 minutes", 1500, 1750);
-    else add("Core puppy lounge: first 60 minutes, no guided yoga", 1250, 1500);
+    else add("Core puppy lounge: first 60 minutes, no guided movement", 1250, 1500);
     const extensions = (p.durationMinutes - 60) / 30;
     if (extensions) add(`${extensions} × 30-minute supervised-interaction extension`, extensions * 250, extensions * 375);
-    if (extensions) notes.push("Extensions are supervised puppy interaction, not additional guided yoga. The event window includes any required puppy rest.");
+    if (extensions) notes.push("Extensions are supervised puppy interaction, not additional guided movement. The event window includes any required puppy rest.");
   } else if (p.schedule === "multiple") {
     const sessions = p.sessionCount!;
     if (sessions > 3 || p.guestsPerSession! > 20 || input.guests > 60) return manual("Automatic estimates cover up to three sessions with up to 20 guests per session. Larger plans need a tailored quote.");
@@ -65,12 +65,12 @@ export function estimatePrivateEventBudget(input: {
     add(`${sessions - 1} additional 60-minute ${yoga ? "yoga" : "lounge"} session${sessions > 2 ? "s" : ""}`, (sessions - 1) * (yoga ? 1000 : 750), (sessions - 1) * (yoga ? 1250 : 1000));
     notes.push("Assumes the same venue and puppy team throughout. Timing must allow room resets and puppy rest; the proposed schedule is not confirmed.");
   } else {
-    if (p.experience !== "puppy_lounge") return manual("Short guided-yoga rotations need a tailored schedule and quote. Select Puppy Play & Wellness Lounge for drop-in budget guidance without yoga.");
+    if (p.experience !== "puppy_lounge") return manual("Short guided movement rotations need a tailored schedule and quote. Select Puppy Play & Wellness Lounge for drop-in budget guidance without yoga.");
     if (input.guests > 60 || p.concurrentGuests! > 20) return manual("Drop-in estimates cover up to 60 total visitors with no more than 20 participating at once. Higher attendance needs a reviewed plan.");
     if (![120, 180].includes(p.durationMinutes)) return manual("Drop-in estimates cover a two- or three-hour operating window. Other timings need a tailored quote.");
     add("Core drop-in lounge: two-hour operating window", 2000, 2500);
     if (p.durationMinutes === 180) add("One additional lounge operating hour", 500, 750);
-    notes.push("No guided yoga is included. Operating time includes managed rotations and any required puppy rest, not continuous interaction with the same puppies.");
+    notes.push("No guided movement is included. Operating time includes managed rotations and any required puppy rest, not continuous interaction with the same puppies.");
   }
   if (p.venue === "client_venue") exclusions.push("A small off-site delivery/travel fee is confirmed separately and is not included in this estimate.");
   if (coreOnly) {

@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 /* ============================================================
    Careers Page — AfroPuppyYoga
    Design: Warm Afro-Wellness Editorial (matches main site)
@@ -88,9 +89,9 @@ export const JOB_LISTINGS: CareerJob[] = [
     badge: "Now Hiring",
     emoji: "🧘",
     description:
-      "Lead our signature 40-minute guided yoga sessions set to Afro-beat rhythms with adorable puppies on the mat. You'll create a joyful, inclusive, and energizing experience for guests of all skill levels. This is not your typical yoga class — it's a celebration of wellness, culture, and community. Shifts typically run 10am–2:30pm or 10am–4:30pm.",
+      "Lead our signature 40-minute guided movement sessions set to Afro-beat rhythms with adorable puppies on the mat. You'll create a joyful, inclusive, and energizing experience for guests of all skill levels. This is not your typical yoga class — it's a celebration of wellness, culture, and community. Shifts typically run 10am–2:30pm or 10am–4:30pm.",
     responsibilities: [
-      "Lead 40-minute guided yoga sessions for groups of 10-30 guests",
+      "Lead 40-minute guided movement sessions for groups of 10-30 guests",
       "Create a welcoming, inclusive atmosphere for all skill levels",
       "Coordinate with the puppy monitor team during class",
       "Adapt sequences to accommodate puppies and spontaneous moments",
@@ -121,9 +122,9 @@ export const JOB_LISTINGS: CareerJob[] = [
     emoji: "🧘",
     pay: "$22/hr",
     description:
-      "Lead our signature 40-minute guided yoga sessions set to Afro-beat rhythms with adorable puppies on the mat. You'll create a joyful, inclusive, and energizing experience for guests of all skill levels. This is not your typical yoga class — it's a celebration of wellness, culture, and community. Shifts typically run 10am–2:30pm or 10am–4:30pm.",
+      "Lead our signature 40-minute guided movement sessions set to Afro-beat rhythms with adorable puppies on the mat. You'll create a joyful, inclusive, and energizing experience for guests of all skill levels. This is not your typical yoga class — it's a celebration of wellness, culture, and community. Shifts typically run 10am–2:30pm or 10am–4:30pm.",
     responsibilities: [
-      "Lead 40-minute guided yoga sessions for groups of 10-30 guests",
+      "Lead 40-minute guided movement sessions for groups of 10-30 guests",
       "Create a welcoming, inclusive atmosphere for all skill levels",
       "Coordinate with the puppy monitor team during class",
       "Adapt sequences to accommodate puppies and spontaneous moments",
@@ -1649,7 +1650,7 @@ export default function Careers() {
           </div>
           <div className="relative md:pl-4">
             <div className="rounded-[1.75rem] overflow-hidden bg-[#FDE9EF] aspect-[5/4] md:aspect-[4/3] shadow-sm">
-              <img src={publicPortraitUrl("/manus-storage/apy_portrait_two_goldens_oct13_44cd44f3.jpg")} onError={recoverPublicPortrait} alt="A guest cuddling puppies at an AfroPuppyYoga class" className="h-full w-full object-cover object-center" />
+              <img src={publicPortraitUrl(SITE_PHOTOS.careers.src)} width={937} height={1250} style={{ objectPosition: SITE_PHOTOS.careers.position }} decoding="async" onError={recoverPublicPortrait} alt={SITE_PHOTOS.careers.alt} className="h-full w-full object-cover object-center" />
             </div>
             <div className="absolute -bottom-3 left-3 md:left-0 bg-white border border-[#E8D8D0] rounded-2xl px-5 py-3 shadow-sm">
               <p className="font-body text-xs uppercase font-semibold tracking-wider text-brand-link">People. Puppies. Community.</p>

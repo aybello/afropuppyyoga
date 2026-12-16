@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 /* ============================================================
    Private Events Section — Corporate + Personal events
    Layout: Authentic event photo and editorial header with light content panels
@@ -9,7 +10,7 @@ import { trackCTAClick } from "@/hooks/useAnalytics";
 import { publicPortraitUrl } from "@shared/publicPortraits";
 import { recoverPublicPortrait } from "@/lib/publicPortraitRecovery";
 
-const EVENTS_IMG = publicPortraitUrl("/manus-storage/apy_portrait_two_goldens_oct13_44cd44f3.jpg");
+const EVENTS_IMG = publicPortraitUrl(SITE_PHOTOS.homePrivateEvents.src);
 
 
 const eventTypes = [
@@ -77,7 +78,7 @@ export default function PrivateEvents() {
               </p>
             </div>
           </FadeUp>
-          <img src={EVENTS_IMG} onError={recoverPublicPortrait} alt="Smiling AfroPuppyYoga guest holding two Golden Retriever puppies" loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover rounded-2xl" />
+          <img src={EVENTS_IMG} width={937} height={1250} style={{ objectPosition: SITE_PHOTOS.homePrivateEvents.position }} onError={recoverPublicPortrait} alt={SITE_PHOTOS.homePrivateEvents.alt} loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover rounded-2xl" />
         </div>
 
         {/* Event type cards */}

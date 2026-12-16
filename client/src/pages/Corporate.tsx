@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 import { useState } from "react";
 import { Link } from "wouter";
 import Navbar from "@/components/Navbar";
@@ -186,11 +187,11 @@ const faqs = [
   },
   {
     q: "Do employees need yoga experience?",
-    a: "Not at all. Private Puppy Yoga is beginner-friendly, with an instructor guiding the movement. Puppy Play & Wellness Lounge is supervised puppy interaction without a guided yoga class.",
+    a: "Not at all. Private Puppy Yoga is beginner-friendly, with an instructor guiding the movement. Puppy Play & Wellness Lounge is supervised puppy interaction without a guided movement class.",
   },
   {
     q: "What is included in the price?",
-    a: "Standard studio puppy yoga includes a certified yoga instructor and event host, ethically sourced puppies and handlers, mats and props, setup and cleanup, and a curated playlist. Signature adds professional photography and an enhanced setup. Luxury is customized to the agreed scope. Lounge events do not include a guided yoga class; their inclusions are confirmed in the custom quote. Refreshments, branded merchandise, and other options depend on the selected package and confirmed quote.",
+    a: "Standard studio puppy yoga includes a certified yoga instructor and event host, ethically sourced puppies and handlers, mats and props, setup and cleanup, and a curated playlist. Signature adds professional photography and an enhanced setup. Luxury is customized to the agreed scope. Lounge events do not include a guided movement class; their inclusions are confirmed in the custom quote. Refreshments, branded merchandise, and other options depend on the selected package and confirmed quote.",
   },
   {
     q: "How much does a corporate puppy yoga event cost?",
@@ -261,7 +262,7 @@ export default function Corporate() {
               <span className="italic text-brand-link">Actually Works</span>
             </h1>
             <p className="font-body text-[#34221D]/80 text-lg leading-relaxed mb-8 max-w-xl">
-              Bring your team together with guided puppy yoga or supervised puppy
+              Bring your team together with guided movement or supervised puppy
               play without yoga. Plan a session, separate group sessions or
               drop-in rotations across Ontario, subject to venue and availability.
             </p>
@@ -279,8 +280,8 @@ export default function Corporate() {
             </div>
           </div>
           <img
-            src="/manus-storage/apy_corporate_hero_202ea280.jpg"
-            alt="AfroPuppyYoga guests enjoying a puppy yoga event"
+            src={SITE_PHOTOS.corporate.src} width={937} height={1250} style={{ objectPosition: SITE_PHOTOS.corporate.position }} decoding="async"
+            alt={SITE_PHOTOS.corporate.alt}
             className="w-full aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] object-cover rounded-t-[48%] rounded-b-2xl"
             fetchPriority="high"
           />

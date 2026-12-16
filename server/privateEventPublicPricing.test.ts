@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "../shared/sitePhotos";
 import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
@@ -109,7 +110,7 @@ describe("approved private-event public pricing", () => {
     expect(visible).toContain("Professional photography · Up to 20 guests");
     expect(visible).toContain("professional photography and an enhanced setup");
     expect(visible).not.toMatch(/In-Studio Private Event|On-Site Corporate Event|Teams of 6–25|Teams of 15–50/);
-    expect(html).toContain("/manus-storage/apy_corporate_hero_202ea280.jpg");
+    expect(html).toContain(SITE_PHOTOS.corporate.src);
     expect(visible).toContain("Team Wellness That");
     expect(visible).toContain("Choose Your Format");
   });

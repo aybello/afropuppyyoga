@@ -5,10 +5,10 @@ const config: LocationConfig = {
   city: "Kitchener",
   pageTitle: "Puppy Yoga Kitchener | AfroPuppyYoga",
   metaDescription:
-    "Join AfroPuppyYoga in Kitchener-Waterloo for guided yoga with adorable puppies and Afrobeats music at TenC Dance Studio. Ontario's #1 puppy yoga experience. Book your spot today.",
+    "Join AfroPuppyYoga in Kitchener-Waterloo for guided movement with adorable puppies and Afrobeats music at TenC Dance Studio. Ontario's #1 puppy yoga experience. Book your spot today.",
   heroHeadline: "Puppy Yoga in Kitchener",
   heroSubline:
-    "Guided yoga, Afrobeats rhythms, and the most adorable puppies — right here in Kitchener-Waterloo at TenC Dance Studio.",
+    "Guided movement, Afrobeats rhythms, and the most adorable puppies — right here in Kitchener-Waterloo at TenC Dance Studio.",
   heroBg:
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663446228701/TnRBecMtwf5qQkTJcvZpfJ/apy_hero_bg-aDMPriKGFaJ3ZgQKWVBv5n.webp",
   venueName: "TenC Dance Studio",

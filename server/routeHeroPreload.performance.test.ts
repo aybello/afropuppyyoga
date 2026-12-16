@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { PRIMARY_HERO_IMAGE } from "../shared/heroImage";
-import { publicPortraitUrl } from "../shared/publicPortraits";
+import { SITE_PHOTOS } from "../shared/sitePhotos";
 
 const html = readFileSync(new URL("../client/index.html", import.meta.url), "utf8");
 const tag = html.match(/<link rel="preload" as="image"[^>]+id="route-hero-preload"[^>]*>/)?.[0] ?? "";
 const script = html.match(/<script>\s*const heroPreload[\s\S]*?<\/script>/)?.[0]
   .replace(/^<script>|<\/script>$/g, "") ?? "";
-const quoteImage = publicPortraitUrl("/manus-storage/apy_portrait_two_goldens_oct13_44cd44f3.jpg");
+const quoteImage = SITE_PHOTOS.quoteMovement.src;
 
 function preloadFor(pathname: string, missingLink = false) {
   const link = { href: tag.match(/href="([^"]+)"/)?.[1], media: "not all" };
@@ -34,16 +34,16 @@ describe("route-specific hero preloads", () => {
       expect(preloadFor(route, true).classes).toEqual([]);
     }
   });
-  it("preloads the optimized Chow on home and leaves Guelph on its original approved portrait", () => {
+  it("preloads the optimized Chow on home and the distinct Guelph portrait only on Guelph", () => {
     expect(preloadFor("/").link).toEqual({ href: PRIMARY_HERO_IMAGE, media: "all" });
-    expect(preloadFor("/puppy-yoga-guelph").link).toEqual({ href: publicPortraitUrl("/manus-storage/apy_portrait_chow_cuddle_nov01_52f30f49.jpg"), media: "all" });
+    expect(preloadFor("/puppy-yoga-guelph").link).toEqual({ href: SITE_PHOTOS.guelphHero.src, media: "all" });
     expect(preloadFor("/").classes).toContain("home-pending");
     expect(preloadFor("/puppy-yoga-guelph").classes).toEqual([]);
   });
-  it("preloads the quote experience's existing two-puppy photo instead of the Chow photo", () => {
+  it("preloads only the quote experience's actual first card instead of another page's photo", () => {
     expect(preloadFor("/private-events/quote").link).toEqual({ href: quoteImage, media: "all" });
     const experience = readFileSync(new URL("../client/src/components/PrivateEventExperience.tsx", import.meta.url), "utf8");
-    expect(experience).toContain('puppy_yoga: "/manus-storage/apy_portrait_two_goldens_oct13_44cd44f3.jpg"');
+    expect(experience).toContain('puppy_yoga: SITE_PHOTOS.quoteMovement');
     expect(experience).toContain("onError={recoverPublicPortrait}");
   });
 });

@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 /* ============================================================
    About Section — Brand story + benefits
    Layout: Asymmetric editorial with image + text
@@ -8,7 +9,7 @@ import { Heart, Brain, Smile, Activity } from "lucide-react";
 import { publicPortraitUrl } from "@shared/publicPortraits";
 import { recoverPublicPortrait } from "@/lib/publicPortraitRecovery";
 
-const ABOUT_IMG = publicPortraitUrl("/manus-storage/apy_portrait_golden_cuddle_oct19_d7e4953e.jpg");
+const ABOUT_IMG = publicPortraitUrl(SITE_PHOTOS.homeAbout.src);
 
 const benefits = [
   {
@@ -116,11 +117,9 @@ export default function About() {
               <div className="relative">
                 <div className="relative overflow-hidden rounded-3xl shadow-sm aspect-[3/4] max-w-sm mx-auto lg:max-w-none">
                   <img
-                    src={ABOUT_IMG}
+                    src={ABOUT_IMG} width={937} height={1250} style={{ objectPosition: SITE_PHOTOS.homeAbout.position }}
                     onError={recoverPublicPortrait}
-                    alt="Smiling guest cuddling a Golden Retriever puppy at an AfroPuppyYoga class"
-                    width={1500}
-                    height={2000}
+                    alt={SITE_PHOTOS.homeAbout.alt}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover"

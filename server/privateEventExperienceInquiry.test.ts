@@ -446,7 +446,7 @@ describe("stored quote scope wiring, preserving legacy quote behavior", () => {
     expect(result.emailDraft.body).toContain(notes);
     expect(result.emailDraft.body).toContain("Your combined event quote:");
     expect(result.emailDraft.body).toContain("$1,500.00 + HST ($195.00) = $1,695.00");
-    expect(result.emailDraft.body).not.toContain("Beginner-friendly guided yoga instruction");
+    expect(result.emailDraft.body).not.toContain("Beginner-friendly guided movement instruction");
     expect(result.emailDraft.body).not.toContain("A private one-hour puppy yoga experience");
     expect(result.emailDraft.body).not.toContain("Yoga mats for participants");
     expect(bookingDb.saved.quoteEmailBody).toBe(result.emailDraft.body);
@@ -463,7 +463,7 @@ describe("stored quote scope wiring, preserving legacy quote behavior", () => {
     });
     mocks.getDb.mockResolvedValue(bookingDb);
     const result = await privateEventsRouter.createCaller(context(true)).approveQuote({ inquiryId: 81 });
-    expect(result.emailDraft.body).toContain("Beginner-friendly guided yoga instruction");
+    expect(result.emailDraft.body).toContain("Beginner-friendly guided movement instruction");
     expect(result.emailDraft.body).toContain("A private one-hour puppy yoga experience");
     expect(result.emailDraft.body).not.toContain("Event scope for review:");
     expect(mocks.sendEmail).not.toHaveBeenCalled();

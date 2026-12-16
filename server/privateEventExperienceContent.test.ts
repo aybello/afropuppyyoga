@@ -103,7 +103,7 @@ describe("private event public experience content", () => {
     expectExperiencesAndFormats(content);
     expectOriginalBands(content);
     expect(content).toContain("never a multiplied package price");
-    expect(content).toMatch(/(?:without a guided yoga class|without guided yoga|without yoga)/);
+    expect(content).toMatch(/(?:without a guided movement class|without guided movement|without yoga)/);
     expect(html).toContain('href="/private-events/quote#private-event-experiences"');
     expect(html).toContain('href="/private-events/quote"');
   });
@@ -159,7 +159,7 @@ describe("private event public experience content", () => {
     expectOriginalBands(APY_SYSTEM_PROMPT);
     expect(APY_SYSTEM_PROMPT).toContain("Never multiply a standard package band by the number of sessions");
     expect(APY_SYSTEM_PROMPT).toContain("or tell visitors all formats cost the same");
-    expect(APY_SYSTEM_PROMPT).toContain("no guided yoga class in the lounge");
+    expect(APY_SYSTEM_PROMPT).toContain("no guided movement class in the lounge");
     expect(APY_SYSTEM_PROMPT).toContain("Do not promise a permanent APY studio in Guelph");
     expect(APY_SYSTEM_PROMPT).toContain("https://afropuppyyoga.ca/private-events/quote#private-event-experiences");
   });

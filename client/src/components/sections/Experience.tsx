@@ -13,7 +13,7 @@ import { PUBLIC_LOCATION_COUNT } from "@shared/publicLocations";
 const CLASS_IMG = "https://files.manuscdn.com/user_upload_by_module/session_file/310519663446228701/VAHzfQKnVMpHXicj.jpg";
 
 const features = [
-  { label: "40 minutes of guided yoga with puppies" },
+  { label: "40 minutes of guided movement with puppies" },
   { label: "20 minutes of dedicated puppy playtime & cuddles" },
   { label: "Complimentary refreshments included" },
   { label: "Afro-themed music & vibrant atmosphere" },
@@ -103,7 +103,7 @@ export default function Experience() {
           <div className="space-y-8">
             <FadeUp delay={0.2}>
               <p className="font-body text-[#34221D]/75 text-lg leading-relaxed">
-                Immerse yourself in a rejuvenating puppy yoga session unlike anything else. Each class begins with 40 minutes of guided yoga designed to calm your mind, relax your body, and help you reconnect with your breath.
+                Immerse yourself in a rejuvenating puppy yoga session unlike anything else. Each class begins with 40 minutes of guided movement designed to calm your mind, relax your body, and help you reconnect with your breath.
               </p>
               <p className="font-body text-[#34221D]/75 text-lg leading-relaxed mt-4">
                 Afterward, enjoy 20 minutes of pure joy as the puppies come out for cuddles, playtime, and photos. Complimentary refreshments and an Afro-inspired ambiance filled with warm rhythms complete the experience.

@@ -53,6 +53,8 @@ export interface LocationConfig {
   heroSubline: string;
   /** Hero background image URL */
   heroBg: string;
+  /** Optional curated experience portrait, separate from the verified city gallery. */
+  heroPhoto?: { src: string; alt: string; width: number; height: number; position: string };
   /** Studio / venue name */
   venueName: string;
   /** Venue address string */
@@ -130,7 +132,7 @@ export default function LocationPage({ config }: Props) {
   );
   // The third existing city photo is a people-and-puppies portrait for the
   // current city configs. Waterloo naturally falls back to its real heroBg.
-  const heroPhoto = config.photos?.[2] ?? config.photos?.[0];
+  const heroPhoto = config.heroPhoto ?? config.photos?.[2] ?? config.photos?.[0];
   const heroSrc = heroPhoto?.src || config.heroBg;
   const headlineCityIndex = config.heroHeadline.lastIndexOf(config.city);
 
@@ -294,7 +296,10 @@ export default function LocationPage({ config }: Props) {
                 src={publicPortraitUrl(heroSrc)}
                 onError={recoverPublicPortrait}
                 alt={heroPhoto?.alt ?? "Guests and puppies at an AfroPuppyYoga class"}
-                className="block w-full h-auto"
+                width={config.heroPhoto?.width}
+                height={config.heroPhoto?.height}
+                className={config.heroPhoto ? "block w-full aspect-[1920/1072] object-cover" : "block w-full h-auto"}
+                style={config.heroPhoto ? { objectPosition: config.heroPhoto.position } : undefined}
                 fetchPriority="high"
                 decoding="async"
               />
@@ -374,7 +379,7 @@ export default function LocationPage({ config }: Props) {
             ) : (
               <div className="divide-y divide-border">
               {[
-                { icon: "🧘", title: "40-Min Guided Yoga", desc: "Beginner-friendly flow led by a certified instructor to a live Afrobeats soundtrack." },
+                { icon: "🧘", title: "40-Min Guided Movement", desc: "Beginner-friendly flow led by a certified instructor to a live Afrobeats soundtrack." },
                 { icon: "🐶", title: "20-Min Puppy Play", desc: "Free-roam puppy playtime — cuddle, pet, and take photos with the adorable pups after class." },
                 { icon: "📸", title: "Photo Moments", desc: "Group photo at the end — the perfect content for your feed." },
                 { icon: "🎶", title: "Afrobeats Soundtrack", desc: "Every session is set to an Afrobeats playlist that makes the energy unlike any other yoga class." },
@@ -413,7 +418,7 @@ export default function LocationPage({ config }: Props) {
             <h3 className="font-display font-medium text-espresso text-2xl mb-5">{isPrivateEventPage ? "Standard Private Puppy Yoga Includes" : "What's Included in Every Session"}</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {[
-                isPrivateEventPage ? "Approximately 40 minutes of guided yoga with puppies" : "40 minutes of guided yoga with puppies",
+                isPrivateEventPage ? "Approximately 40 minutes of guided movement with puppies" : "40 minutes of guided movement with puppies",
                 isPrivateEventPage ? "Approximately 20 minutes of dedicated puppy playtime" : "20 minutes of dedicated puppy playtime",
                 ...(isPrivateEventPage ? ["Mats, props, and a dedicated event host"] : ["Complimentary refreshments"]),
                 "Afrobeats music & vibrant atmosphere",
@@ -426,7 +431,7 @@ export default function LocationPage({ config }: Props) {
                 </div>
               ))}
             </div>
-            {isPrivateEventPage && <p className="font-body text-sm text-muted-foreground leading-relaxed mt-5">Puppy Play & Wellness Lounge is supervised puppy interaction without guided yoga. Lounge inclusions and delivery are confirmed in your custom quote.</p>}
+            {isPrivateEventPage && <p className="font-body text-sm text-muted-foreground leading-relaxed mt-5">Puppy Play & Wellness Lounge is supervised puppy interaction without guided movement. Lounge inclusions and delivery are confirmed in your custom quote.</p>}
           </div>
         </div>
       </section>
@@ -512,7 +517,7 @@ export default function LocationPage({ config }: Props) {
             <div>
               <p className="apy-eyebrow mb-3">Private Events</p>
               <h2 className="apy-heading mb-5">Host a Private Event<br /><span className="italic text-brand-link">{isPrivateEventPage ? "across Ontario" : `in ${config.city}`}</span></h2>
-              <p className="font-body text-muted-foreground text-base leading-relaxed mb-6">Birthdays, bachelorettes, corporate wellness days, team-building events — choose guided puppy yoga or supervised puppy play without yoga. Groups from 6 to 50+ welcome, subject to venue and availability, with custom quotes for groups above 20.</p>
+              <p className="font-body text-muted-foreground text-base leading-relaxed mb-6">Birthdays, bachelorettes, corporate wellness days, team-building events — choose guided movement or supervised puppy play without yoga. Groups from 6 to 50+ welcome, subject to venue and availability, with custom quotes for groups above 20.</p>
               <ul className="space-y-3 mb-8">
                 {["Birthday parties & bachelorettes", "Corporate wellness & team-building", "Student group events & brand activations", `Private events starting at $${PRIVATE_EVENT_PACKAGE_BANDS.classic.min.toLocaleString("en-CA")} + HST`, ...(isPrivateEventPage ? [`Classic: ${privateEventBandLabel("classic")} — core studio experience`, `Signature: ${privateEventBandLabel("signature")} — professional photography and enhanced setup`, `Luxury: ${privateEventBandLabel("luxury")} — customized experience`] : [])].map((item) => (
                   <li key={item} className="flex items-start gap-3">

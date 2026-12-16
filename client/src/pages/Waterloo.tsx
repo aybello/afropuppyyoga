@@ -5,7 +5,7 @@ const config: LocationConfig = {
   city: "Waterloo",
   pageTitle: "Puppy Yoga Waterloo | AfroPuppyYoga",
   metaDescription:
-    "Puppy yoga in Waterloo, Ontario. AfroPuppyYoga brings guided yoga, Afrobeats music, and adorable puppies to the Waterloo Region. Perfect for students, tech teams, and wellness seekers. Book now.",
+    "Puppy yoga in Waterloo, Ontario. AfroPuppyYoga brings guided movement, Afrobeats music, and adorable puppies to the Waterloo Region. Perfect for students, tech teams, and wellness seekers. Book now.",
   heroHeadline: "Puppy Yoga in Waterloo",
   heroSubline:
     "Ontario's #1 puppy yoga studio is right next door. Join students, founders, and wellness lovers from Waterloo for a 60-minute session unlike anything else.",

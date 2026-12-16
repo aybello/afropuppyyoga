@@ -81,7 +81,7 @@ export default function Hero({ initialHeroImageState = INITIAL_HERO_IMAGE_STATE 
             Meets <span className="italic text-[#B83F67]">Puppy Love</span>
           </h1>
           <p className="font-body text-[#66514A] text-base sm:text-lg leading-relaxed max-w-xl mb-8 [text-wrap:pretty]">
-            Guided yoga, Afro-beat rhythms, and adorable puppies in one unforgettable session. Serving Hamilton, Kitchener, Oakville & Guelph.
+            Guided movement, Afro-beat rhythms, and adorable puppies in one unforgettable session. Serving Hamilton, Kitchener, Oakville & Guelph.
           </p>
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3">
             <a

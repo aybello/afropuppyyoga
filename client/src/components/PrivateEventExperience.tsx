@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 import { PRIVATE_EVENT_EXPERIENCES, PRIVATE_EVENT_SCHEDULES, PRIVATE_EVENT_VENUES, PRIVATE_EVENT_FORMAT_PRICE_NOTE, type PrivateEventPreferences } from "@shared/privateEventExperience";
 import { publicPortraitUrl } from "@shared/publicPortraits";
 import { recoverPublicPortrait } from "@/lib/publicPortraitRecovery";
@@ -23,7 +24,7 @@ const choiceClass = (active: boolean) => `min-h-12 rounded-xl border px-4 py-3 t
 const fieldClass = "min-h-12 bg-[#FEFAF4] text-[#34221D] border-[#AA365D]/70 rounded-xl text-base";
 
 export function ExperienceCards({ selected, onChoose }: { selected: PrivateEventPreferences["experience"]; onChoose: (value: PrivateEventPreferences["experience"]) => void }) {
-  const photos = { puppy_yoga: "/manus-storage/apy_portrait_two_goldens_oct13_44cd44f3.jpg", puppy_lounge: "/manus-storage/apy_portrait_golden_cuddle_oct19_d7e4953e.jpg" };
+  const photos = { puppy_yoga: SITE_PHOTOS.quoteMovement, puppy_lounge: SITE_PHOTOS.quoteLounge };
   return <section id="private-event-experiences" aria-labelledby="private-event-experiences-title" className="bg-[#FEFAF4] pt-28 sm:pt-32 lg:pt-36 pb-12 border-b border-[#F29CB8]/35">
     <div className="container max-w-6xl">
       <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#AA365D] mb-3">Private Events</p>
@@ -31,7 +32,7 @@ export function ExperienceCards({ selected, onChoose }: { selected: PrivateEvent
       <p className="max-w-2xl text-base sm:text-lg text-[#34221D]/80 leading-relaxed mb-8">Start with the experience you want. Then choose how your event runs and the package level that fits.</p>
       <div className="grid md:grid-cols-2 gap-6">
         {(Object.keys(PRIVATE_EVENT_EXPERIENCES) as Array<PrivateEventPreferences["experience"]>).map(key => <article key={key} className={`overflow-hidden rounded-2xl border bg-[#FEFAF4] ${selected === key ? "border-[#AA365D]" : "border-[#F29CB8]/50"}`}>
-          <div className="aspect-[16/9] overflow-hidden bg-[#FDE9EF]"><img src={publicPortraitUrl(photos[key])} onError={recoverPublicPortrait} alt={key === "puppy_yoga" ? "An APY guest holding two Golden Retriever puppies" : "An APY guest cuddling a Golden Retriever puppy"} width="1500" height="2000" className="w-full h-full object-cover object-[center_35%]" /></div>
+          <div className="aspect-[16/9] overflow-hidden bg-[#FDE9EF]"><img src={publicPortraitUrl(photos[key].src)} onError={recoverPublicPortrait} alt={photos[key].alt} width={photos[key].width} height={photos[key].height} style={{ objectPosition: photos[key].position }} decoding="async" loading={key === "puppy_yoga" ? "eager" : "lazy"} className="w-full h-full object-cover object-[center_35%]" /></div>
           <div className="p-6 sm:p-7"><h2 className="font-display text-3xl mb-3">{PRIVATE_EVENT_EXPERIENCES[key].name}</h2><p className="text-[#34221D]/80 leading-relaxed mb-5">{PRIVATE_EVENT_EXPERIENCES[key].description}</p>
             <a href="#quote-form" onClick={() => onChoose(key)} className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 bg-[#F29CB8] text-[#34221D] font-semibold hover:bg-[#F29CB8]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#AA365D] focus-visible:ring-offset-2">Choose this experience<span className="sr-only">: {PRIVATE_EVENT_EXPERIENCES[key].name}</span></a>
           </div>

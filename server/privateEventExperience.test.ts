@@ -65,9 +65,9 @@ describe("experience selector and conditional form controls", () => {
     const html = renderToStaticMarkup(createElement(ExperienceCards, { selected: "puppy_yoga", onChoose: vi.fn() }));
     expect(html.match(/<article\b/g)).toHaveLength(2);
     expect(html.match(/href="#quote-form"/g)).toHaveLength(2);
-    expect(html).toContain("files.manuscdn.com");
+    expect(html).toContain("/manus-storage/public/apy-hero-");
     expect(html).toContain("approximately 40 minutes");
-    expect(html).toContain("without a guided yoga class");
+    expect(html).toContain("without a guided movement class");
     expect(html).toContain(PRIVATE_EVENT_FORMAT_PRICE_NOTE);
   });
   it("shows only the capacity fields relevant to the selected format", () => {
@@ -111,13 +111,13 @@ describe("new scoped quote output and preserved legacy template", () => {
     expect(quote.body).toContain("$390.00");
     expect(quote.body).toContain("$3,390.00");
     expect(quote.body).toContain("not a price to multiply");
-    expect(quote.body).not.toContain("Beginner-friendly guided yoga instruction");
+    expect(quote.body).not.toContain("Beginner-friendly guided movement instruction");
     expect(quote.body).not.toContain("Yoga mats for participants");
     expect(quote.body).not.toContain("one-hour puppy yoga experience");
   });
   it("legacy no-preferences drafts retain their existing wording", () => {
     const quote = buildPrivateEventQuoteDraft(input);
-    expect(quote.body).toContain("Beginner-friendly guided yoga instruction");
+    expect(quote.body).toContain("Beginner-friendly guided movement instruction");
     expect(quote.body).toContain("Yoga mats for participants");
     expect(quote.body).not.toContain("Event scope for review");
   });

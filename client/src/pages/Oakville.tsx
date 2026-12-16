@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 import LocationPage, { type LocationConfig } from "@/components/LocationPage";
 import { OAKVILLE_SEO_TITLE, OAKVILLE_SEO_COPY, LOCATION_SOCIAL_IMAGE } from "@shared/prioritySeo";
 
@@ -9,21 +10,21 @@ const config: LocationConfig = {
   socialImage: LOCATION_SOCIAL_IMAGE,
   heroHeadline: "Puppy Yoga in Oakville",
   heroSubline:
-    "Premium wellness meets puppy joy. AfroPuppyYoga brings guided yoga, Afrobeats, and adorable puppies to Oakville — the perfect lifestyle experience for Halton Region.",
+    "Premium wellness meets puppy joy. AfroPuppyYoga brings guided movement, Afrobeats, and adorable puppies to Oakville — the perfect lifestyle experience for Halton Region.",
   heroBg:
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663446228701/TnRBecMtwf5qQkTJcvZpfJ/apy_hero_bg-aDMPriKGFaJ3ZgQKWVBv5n.webp",
   venueName: "1670 North Service Rd E",
   venueAddress: "1670 North Service Rd E, Oakville, ON",
   venueArea: "Oakville · Halton Region",
   aboutParagraph:
-    "AfroPuppyYoga has arrived in Oakville — bringing our signature blend of guided yoga, Afrobeats music, and ethically sourced puppies to the Halton Region. Located at 1670 North Service Rd E, our Oakville sessions combine 40 minutes of guided yoga with 20 minutes of puppy play. Whether you're a yoga veteran or a complete beginner, all you need is a love of puppies and a willingness to smile.",
+    "AfroPuppyYoga has arrived in Oakville — bringing our signature blend of guided movement, Afrobeats music, and ethically sourced puppies to the Halton Region. Located at 1670 North Service Rd E, our Oakville sessions combine 40 minutes of guided movement with 20 minutes of puppy play. Whether you're a yoga veteran or a complete beginner, all you need is a love of puppies and a willingness to smile.",
   scheduleDescription: "Regular sessions — check calendar for dates",
   lumaTag: "oakville",
   comingSoon: false,
   photos: [
     { src: "/manus-storage/apy_oakville_01_53c61421.jpg", alt: "Guests holding puppies at AfroPuppyYoga Oakville" },
     { src: "/manus-storage/apy_oakville_02_5e215788.jpg", alt: "Group puppy yoga class at AfroPuppyYoga Oakville" },
-    { src: "/manus-storage/apy_portrait_two_goldens_oct13_44cd44f3.jpg", alt: "Smiling AfroPuppyYoga guest holding two Golden Retriever puppies" },
+    { src: SITE_PHOTOS.oakville.src, alt: SITE_PHOTOS.oakville.alt },
     { src: "/manus-storage/apy_oakville_04_9dae40cb.jpg", alt: "Guests cuddling puppies at AfroPuppyYoga Oakville" },
     { src: "/manus-storage/apy_oakville_05_c8c23baf.jpg", alt: "Guest holding a puppy at AfroPuppyYoga Oakville" },
     { src: "/manus-storage/apy_oakville_06_9d9681f7.jpg", alt: "Oakville puppy yoga guests and puppies" },

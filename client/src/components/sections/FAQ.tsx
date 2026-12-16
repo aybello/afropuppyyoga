@@ -23,7 +23,7 @@ const faqs: { q: string; a: ReactNode }[] = [
   },
   {
     q: "What is included in the ticket price?",
-    a: "Your ticket includes a 60-minute session (40 min guided yoga + 20 min puppy playtime) and complimentary refreshments. Yoga mat rental is available for a small fee, or you're welcome to bring your own.",
+    a: "Your ticket includes a 60-minute session (40 min guided movement + 20 min puppy playtime) and complimentary refreshments. Yoga mat rental is available for a small fee, or you're welcome to bring your own.",
   },
   {
     q: "Can I bring my own yoga mat?",

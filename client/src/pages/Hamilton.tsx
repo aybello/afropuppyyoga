@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 import LocationPage, { type LocationConfig } from "@/components/LocationPage";
 
 const config: LocationConfig = {
@@ -8,7 +9,7 @@ const config: LocationConfig = {
     "Puppy yoga in Hamilton at Colibri Studio, 2751 Barton Street East. Enjoy guided movement, Afrobeats and puppy cuddles with AfroPuppyYoga. Book your class.",
   heroHeadline: "Puppy Yoga in Hamilton",
   heroSubline:
-    "Guided yoga, Afrobeats and adorable puppies at our main Hamilton studio, Colibri Studio, 2751 Barton Street East. Check your event listing for any collaboration venue.",
+    "Guided movement, Afrobeats and adorable puppies at our main Hamilton studio, Colibri Studio, 2751 Barton Street East. Check your event listing for any collaboration venue.",
   heroBg:
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663446228701/TnRBecMtwf5qQkTJcvZpfJ/apy_hero_bg-aDMPriKGFaJ3ZgQKWVBv5n.webp",
   venueName: "Colibri Studio (Main Studio)",
@@ -26,7 +27,7 @@ const config: LocationConfig = {
   photos: [
     { src: "/manus-storage/apy_hamilton_01_7eb2d831.jpg", alt: "Group puppy yoga class at AfroPuppyYoga Hamilton" },
     { src: "/manus-storage/apy_hamilton_02_9988ec38.jpg", alt: "Guests enjoying puppy yoga at AfroPuppyYoga Hamilton" },
-    { src: "/manus-storage/apy_portrait_golden_cuddle_oct19_d7e4953e.jpg", alt: "Smiling AfroPuppyYoga guest holding a Golden Retriever puppy" },
+    { src: SITE_PHOTOS.hamilton.src, alt: SITE_PHOTOS.hamilton.alt },
     { src: "/manus-storage/apy_hamilton_04_e6d3a3ec.jpg", alt: "Guest cuddling a puppy at AfroPuppyYoga Hamilton" },
     { src: "/manus-storage/apy_hamilton_05_49dbd964.jpg", alt: "Guest sharing a puppy yoga class with a puppy in Hamilton" },
     { src: "/manus-storage/apy_hamilton_06_2f7917c8.jpg", alt: "Guest holding a puppy at AfroPuppyYoga Hamilton" },

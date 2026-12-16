@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "../shared/sitePhotos";
 /**
  * SEO Dynamic Renderer
  *
@@ -150,19 +151,19 @@ const OG_IMAGE =
   "https://d2xsxph8kpxj0f.cloudfront.net/310519663446228701/TnRBecMtwf5qQkTJcvZpfJ/og-image_139020fe.png";
 
 const PRIVATE_EVENT_START_PRICE = `$${PRIVATE_EVENT_PACKAGE_BANDS.classic.min.toLocaleString("en-CA")} + HST`;
-const PRIVATE_EVENT_EXPERIENCE_COPY = `${PRIVATE_EVENT_EXPERIENCES.puppy_yoga.name}: ${PRIVATE_EVENT_EXPERIENCES.puppy_yoga.description} ${PRIVATE_EVENT_EXPERIENCES.puppy_lounge.name}: ${PRIVATE_EVENT_EXPERIENCES.puppy_lounge.description} The lounge has no guided yoga class.`;
+const PRIVATE_EVENT_EXPERIENCE_COPY = `${PRIVATE_EVENT_EXPERIENCES.puppy_yoga.name}: ${PRIVATE_EVENT_EXPERIENCES.puppy_yoga.description} ${PRIVATE_EVENT_EXPERIENCES.puppy_lounge.name}: ${PRIVATE_EVENT_EXPERIENCES.puppy_lounge.description} The lounge has no guided movement class.`;
 const PRIVATE_EVENT_SCHEDULE_COPY = `Schedule is separate from the experience: ${Object.values(PRIVATE_EVENT_SCHEDULES).join("; ")}. Venue choices: ${PRIVATE_EVENT_VENUES.studio}, subject to availability, or ${PRIVATE_EVENT_VENUES.client_venue.toLowerCase()}. Timing, capacity, setup, room resets and puppy rest are confirmed in the agreed scope.`;
 const PRIVATE_EVENT_SCOPE_COPY = `${PRIVATE_EVENT_PRICE_NOTE} ${PRIVATE_EVENT_FORMAT_PRICE_NOTE} ${PRIVATE_EVENT_CUSTOM_SCOPE_NOTE}`;
 const PRIVATE_EVENT_SERVICE_COPY = `${PRIVATE_EVENT_EXPERIENCE_COPY} ${PRIVATE_EVENT_SCHEDULE_COPY} ${PRIVATE_EVENT_SCOPE_COPY} Other custom scopes include nonstandard durations and help choosing an experience or package; these receive a full custom quote, never a multiplied package price.`;
 const PRIVATE_EVENT_PRICING_COPY = `Standard 60-minute studio puppy yoga for up to 20 guests starts at ${PRIVATE_EVENT_START_PRICE}. Classic: ${privateEventBandLabel("classic")} for the core studio experience; Signature: ${privateEventBandLabel("signature")} with professional photography and an enhanced setup; Luxury: ${privateEventBandLabel("luxury")} for a customized experience. Groups from 6 to 50+ can be discussed, subject to venue and availability; groups of 21 or more require a custom quote. ${PRIVATE_EVENT_SCOPE_COPY} Nonstandard durations and help choosing an experience or package also receive a full custom quote, never a multiplied package price. Use the quote tool to view an indicative standard package range or request a custom quote.`;
-const PRIVATE_EVENT_INCLUSIONS_COPY = "Standard studio puppy yoga includes guided yoga and puppy play, a certified instructor and event host, ethically sourced puppies and handlers, mats and props, setup and cleanup, and a curated playlist. Signature adds professional photography and an enhanced setup. Luxury is customized to the agreed scope. Puppy Play & Wellness Lounge provides supervised puppy interaction without a guided yoga class; its inclusions are confirmed in a custom quote. Refreshment, merchandise, and other option inclusions depend on the selected package or confirmed quote.";
+const PRIVATE_EVENT_INCLUSIONS_COPY = "Standard studio puppy yoga includes guided movement and puppy play, a certified instructor and event host, ethically sourced puppies and handlers, mats and props, setup and cleanup, and a curated playlist. Signature adds professional photography and an enhanced setup. Luxury is customized to the agreed scope. Puppy Play & Wellness Lounge provides supervised puppy interaction without a guided movement class; its inclusions are confirmed in a custom quote. Refreshment, merchandise, and other option inclusions depend on the selected package or confirmed quote.";
 const PRIVATE_EVENT_EXPERIENCES_HTML = `
   <section id="private-event-experiences">
     <h2>Choose Your Experience</h2>
     <h3>${PRIVATE_EVENT_EXPERIENCES.puppy_yoga.name}</h3>
     <p>${PRIVATE_EVENT_EXPERIENCES.puppy_yoga.description}</p>
     <h3>Puppy Play &amp; Wellness Lounge</h3>
-    <p>${PRIVATE_EVENT_EXPERIENCES.puppy_lounge.description} No guided yoga class.</p>
+    <p>${PRIVATE_EVENT_EXPERIENCES.puppy_lounge.description} No guided movement class.</p>
     <h3>Then Choose Your Schedule and Venue</h3>
     <p>${PRIVATE_EVENT_SCHEDULE_COPY}</p>
     <p>${PRIVATE_EVENT_FORMAT_PRICE_NOTE} Nonstandard durations and help choosing also receive a full custom quote, never a multiplied package price.</p>
@@ -261,7 +262,7 @@ const PAGES: Record<string, () => string> = {
       title: "Puppy Yoga Guelph | AfroPuppyYoga",
       description: `Puppy yoga in Guelph with AfroPuppyYoga. ${FIVE_STAR_REVIEW_COUNT} five-star reviews. Guided movement, Afrobeats and puppy cuddles. See upcoming classes and venue details.`,
       canonical: `${BASE}/puppy-yoga-guelph`,
-      ogImage: publicPortraitUrl("/manus-storage/apy_portrait_chow_cuddle_nov01_52f30f49.jpg"),
+      ogImage: `${BASE}${SITE_PHOTOS.guelphHero.src}`,
       schema: [
         breadcrumb({ name: "Puppy Yoga Guelph", url: `${BASE}/puppy-yoga-guelph` }),
         {
@@ -290,7 +291,7 @@ const PAGES: Record<string, () => string> = {
   <h2>What to Expect</h2>
   <ul><li>Beginner-friendly guided movement</li><li>Puppy cuddles and photo moments</li><li>An Afrobeats soundtrack and a welcoming atmosphere</li></ul>
   <h2>Moments from AfroPuppyYoga</h2>
-  <img src="/manus-storage/apy_portrait_chow_cuddle_nov01_52f30f49.jpg" alt="Smiling guest cuddling a Chow puppy at AfroPuppyYoga" width="450" height="600" />
+  <img src="${SITE_PHOTOS.guelphHero.src}" alt="${SITE_PHOTOS.guelphHero.alt}" width="937" height="1250" />
   <h2>Private Events in Guelph</h2>
   <p>Planning a celebration, team event or group experience? <a href="/private-events/quote">Request a private event quote</a> to discuss your plans.</p>
   <h2>Frequently Asked Questions</h2>
@@ -318,7 +319,7 @@ const PAGES: Record<string, () => string> = {
               name: "What is puppy yoga?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Puppy yoga is a guided yoga class where adorable, well-socialized puppies roam freely among participants. Classes are led by a certified instructor and include Afro-beat inspired music for a unique wellness experience.",
+                text: "Puppy yoga is a guided movement class where adorable, well-socialized puppies roam freely among participants. Classes are led by a certified instructor and include Afro-beat inspired music for a unique wellness experience.",
               },
             },
             {
@@ -381,16 +382,16 @@ const PAGES: Record<string, () => string> = {
 
 <main>
   <section id="hero">
-    <h2>Guided yoga, Afro-beat rhythms, and adorable puppies — all in one unforgettable session.</h2>
+    <h2>Guided movement, Afro-beat rhythms, and adorable puppies — all in one unforgettable session.</h2>
     <p>Serving ${PUBLIC_LOCATION_LIST}, Ontario. Ontario's #1 puppy yoga studio.</p>
     <p><a href="https://lu.ma/afropuppyyoga">Book a Class</a></p>
   </section>
 
   <section id="experience">
     <h2>The AfroPuppyYoga Experience</h2>
-    <p>AfroPuppyYoga sessions combine 40 minutes of guided yoga with puppies and 20 minutes of dedicated puppy playtime, set to Afro-beat music. Whether you're a seasoned yogi or a complete beginner, our classes are designed to be accessible, joyful, and deeply relaxing.</p>
+    <p>AfroPuppyYoga sessions combine 40 minutes of guided movement with puppies and 20 minutes of dedicated puppy playtime, set to Afro-beat music. Whether you're a seasoned yogi or a complete beginner, our classes are designed to be accessible, joyful, and deeply relaxing.</p>
     <ul>
-      <li>40 minutes of guided yoga with puppies and 20 minutes of dedicated puppy playtime</li>
+      <li>40 minutes of guided movement with puppies and 20 minutes of dedicated puppy playtime</li>
       <li>Live Afro-beat music soundtrack</li>
       <li>Ethically sourced puppies from registered breeders</li>
       <li>All levels welcome — no yoga experience required</li>
@@ -466,7 +467,7 @@ const PAGES: Record<string, () => string> = {
     <h2>Frequently Asked Questions</h2>
     <dl>
       <dt>What is puppy yoga?</dt>
-      <dd>Puppy yoga is a guided yoga class where adorable puppies roam freely around the studio while you practice. At AfroPuppyYoga, we combine Afro-beat rhythms with yoga and playful puppies for a unique wellness experience.</dd>
+      <dd>Puppy yoga is a guided movement class where adorable puppies roam freely around the studio while you practice. At AfroPuppyYoga, we combine Afro-beat rhythms with yoga and playful puppies for a unique wellness experience.</dd>
 
       <dt>Where are classes held?</dt>
       <dd>${PUBLIC_LOCATION_FAQ}</dd>
@@ -720,7 +721,7 @@ const PAGES: Record<string, () => string> = {
               name: "What is corporate puppy yoga?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Corporate puppy yoga is a guided yoga session with ethically sourced puppies, designed for workplace teams. It combines stress relief, light movement, and the proven mood-boosting effects of interacting with puppies — making it one of the most memorable and effective team wellness activities available.",
+                text: "Corporate puppy yoga is a guided movement session with ethically sourced puppies, designed for workplace teams. It combines stress relief, light movement, and the proven mood-boosting effects of interacting with puppies — making it one of the most memorable and effective team wellness activities available.",
               },
             },
             {
@@ -789,7 +790,7 @@ const PAGES: Record<string, () => string> = {
 </header>
 <main>
   <h2>Ontario's Most Unique Corporate Wellness Activity</h2>
-  <p>AfroPuppyYoga brings guided yoga, adorable ethically-sourced puppies, and a feel-good curated soundtrack directly to your team. Whether you're planning an employee appreciation day, a mental health initiative, a team-building retreat, or a company milestone celebration — a corporate puppy yoga session is an experience your team will talk about for years.</p>
+  <p>AfroPuppyYoga brings guided movement, adorable ethically-sourced puppies, and a feel-good curated soundtrack directly to your team. Whether you're planning an employee appreciation day, a mental health initiative, a team-building retreat, or a company milestone celebration — a corporate puppy yoga session is an experience your team will talk about for years.</p>
   <p>We have hosted corporate wellness events for teams from Manulife, Wilfrid Laurier University, University of Waterloo, McMaster University, University of Guelph, Brock University, F45 Training, and Scribenote. Groups from 6 to 50+ welcome.</p>
 
   ${PRIVATE_EVENT_EXPERIENCES_HTML}
@@ -824,7 +825,7 @@ const PAGES: Record<string, () => string> = {
   <h3>Frequently Asked Questions</h3>
   <dl>
     <dt>What is corporate puppy yoga?</dt>
-    <dd>A guided yoga session with ethically sourced puppies, designed for workplace teams. It combines stress relief, light movement, and the proven mood-boosting effects of puppy interaction.</dd>
+    <dd>A guided movement session with ethically sourced puppies, designed for workplace teams. It combines stress relief, light movement, and the proven mood-boosting effects of puppy interaction.</dd>
     <dt>How many people can attend?</dt>
     <dd>Groups from 6 to 50+, subject to venue and availability. Standard events are up to 20 guests; groups of 21 or more require a custom quote. ${PRIVATE_EVENT_CUSTOM_NOTE}</dd>
     <dt>Can you come to our office?</dt>
@@ -995,7 +996,7 @@ const PAGES: Record<string, () => string> = {
           "@type": "LocalBusiness",
           "@id": `${BASE}/puppy-yoga-kitchener#business`,
           name: "AfroPuppyYoga — Kitchener-Waterloo",
-          description: "Puppy yoga classes in Kitchener-Waterloo at TenC Dance Studio. Guided yoga with adorable puppies and Afro-beat music.",
+          description: "Puppy yoga classes in Kitchener-Waterloo at TenC Dance Studio. Guided movement with adorable puppies and Afro-beat music.",
           url: `${BASE}/puppy-yoga-kitchener`,
           telephone: "+12897881885",
           address: {
@@ -1055,12 +1056,12 @@ const PAGES: Record<string, () => string> = {
 </header>
 <main>
   <h2>Ontario's #1 Puppy Yoga Experience — Now in Kitchener-Waterloo</h2>
-  <p>AfroPuppyYoga brings guided yoga, Afro-beat rhythms, and a litter of adorable puppies to downtown Kitchener. Whether you're a seasoned yogi or a complete beginner, our classes are designed to be joyful, accessible, and deeply relaxing.</p>
+  <p>AfroPuppyYoga brings guided movement, Afro-beat rhythms, and a litter of adorable puppies to downtown Kitchener. Whether you're a seasoned yogi or a complete beginner, our classes are designed to be joyful, accessible, and deeply relaxing.</p>
   <p>Classes are held at <strong>TenC Dance Studio, 329 King St E, Kitchener, ON N2G 2L3</strong>.</p>
 
   <h3>What to Expect</h3>
   <ul>
-    <li>40 minutes of guided yoga with puppies and 20 minutes of dedicated puppy playtime</li>
+    <li>40 minutes of guided movement with puppies and 20 minutes of dedicated puppy playtime</li>
     <li>Afro-beat inspired music soundtrack</li>
     <li>A litter of ethically sourced puppies roaming freely</li>
     <li>Dedicated Puppy Monitors ensuring puppy welfare throughout</li>
@@ -1118,7 +1119,7 @@ const PAGES: Record<string, () => string> = {
           "@type": "LocalBusiness",
           "@id": `${BASE}/puppy-yoga-hamilton#business`,
           name: "AfroPuppyYoga — Hamilton",
-          description: "Puppy yoga classes in Hamilton at Colibri Studio. Guided yoga with adorable puppies and Afro-beat music.",
+          description: "Puppy yoga classes in Hamilton at Colibri Studio. Guided movement with adorable puppies and Afro-beat music.",
           url: `${BASE}/puppy-yoga-hamilton`,
           telephone: "+12897881885",
           address: {
@@ -1170,13 +1171,13 @@ const PAGES: Record<string, () => string> = {
 </header>
 <main>
   <h2>Puppy Yoga in Hamilton, Ontario</h2>
-  <p>AfroPuppyYoga brings guided yoga, Afro-beat rhythms, and a litter of adorable puppies to Hamilton. Our main Hamilton studio is <strong>Colibri Studio, 2751 Barton Street East, Hamilton, ON L8E 2J8</strong>.</p>
+  <p>AfroPuppyYoga brings guided movement, Afro-beat rhythms, and a litter of adorable puppies to Hamilton. Our main Hamilton studio is <strong>Colibri Studio, 2751 Barton Street East, Hamilton, ON L8E 2J8</strong>.</p>
   <p>Something New, 416 Concession Street, Hamilton, ON L9A 1B9, is a collaboration location for selected events only. Check your chosen Luma event's venue before booking.</p>
   <p>Whether you're a seasoned yogi or a complete beginner, our Hamilton classes are designed to be joyful, accessible, and deeply relaxing. All levels welcome — no yoga experience required.</p>
 
   <h3>What to Expect</h3>
   <ul>
-    <li>40 minutes of guided yoga with puppies and 20 minutes of dedicated puppy playtime</li>
+    <li>40 minutes of guided movement with puppies and 20 minutes of dedicated puppy playtime</li>
     <li>Afro-beat inspired music soundtrack</li>
     <li>A litter of ethically sourced puppies roaming freely</li>
     <li>Dedicated Puppy Monitors ensuring puppy welfare throughout</li>
@@ -1234,7 +1235,7 @@ const PAGES: Record<string, () => string> = {
           "@type": "LocalBusiness",
           "@id": `${BASE}/puppy-yoga-oakville#business`,
           name: "AfroPuppyYoga — Oakville",
-          description: "Puppy yoga classes in Oakville, Ontario. Guided yoga with adorable puppies and Afro-beat music.",
+          description: "Puppy yoga classes in Oakville, Ontario. Guided movement with adorable puppies and Afro-beat music.",
           url: `${BASE}/puppy-yoga-oakville`,
           telephone: "+12897881885",
           areaServed: { "@type": "City", name: "Oakville" },
@@ -1279,12 +1280,12 @@ const PAGES: Record<string, () => string> = {
 </header>
 <main>
   <h2>Puppy Yoga in Oakville, Ontario</h2>
-  <p>AfroPuppyYoga has launched in Oakville! Join us for guided yoga, Afro-beat rhythms, and a litter of adorable puppies at our newest Ontario location. Classes are held at <strong>1670 North Service Rd E, Oakville, ON</strong>.</p>
+  <p>AfroPuppyYoga has launched in Oakville! Join us for guided movement, Afro-beat rhythms, and a litter of adorable puppies at our newest Ontario location. Classes are held at <strong>1670 North Service Rd E, Oakville, ON</strong>.</p>
   <p>Whether you're a seasoned yogi or a complete beginner, our Oakville classes are designed to be joyful, accessible, and deeply relaxing. All levels welcome — no yoga experience required.</p>
 
   <h3>What to Expect</h3>
   <ul>
-    <li>40 minutes of guided yoga with puppies and 20 minutes of dedicated puppy playtime</li>
+    <li>40 minutes of guided movement with puppies and 20 minutes of dedicated puppy playtime</li>
     <li>Afro-beat inspired music soundtrack</li>
     <li>A litter of ethically sourced puppies roaming freely</li>
     <li>Dedicated Puppy Monitors ensuring puppy welfare throughout</li>
@@ -1393,7 +1394,7 @@ const PAGES: Record<string, () => string> = {
 </header>
 <main>
   <h2>Get an Instant Quote for Your Private Puppy Yoga Event</h2>
-  <p>AfroPuppyYoga offers guided puppy yoga and supervised puppy lounges for corporate wellness days, birthday parties, bachelorette parties, baby showers and team-building events across Ontario. Choose your experience, then your schedule and venue. Indicative bands apply only to standard 60-minute studio puppy yoga for up to 20 guests; other scopes receive a full custom quote. Final scope, date, availability and delivery costs are confirmed before booking.</p>
+  <p>AfroPuppyYoga offers guided movement and supervised puppy lounges for corporate wellness days, birthday parties, bachelorette parties, baby showers and team-building events across Ontario. Choose your experience, then your schedule and venue. Indicative bands apply only to standard 60-minute studio puppy yoga for up to 20 guests; other scopes receive a full custom quote. Final scope, date, availability and delivery costs are confirmed before booking.</p>
 
   ${PRIVATE_EVENT_EXPERIENCES_HTML}
 
@@ -1402,7 +1403,7 @@ const PAGES: Record<string, () => string> = {
     <li>Exclusive session — just your group and the puppies</li>
     <li>Flexible scheduling, including weekdays for corporate events</li>
     <li>Partner venues in ${PUBLIC_LOCATION_LIST}, subject to availability, or offsite at your venue</li>
-    <li>Certified yoga instructors for puppy yoga; supervised puppy interaction without a guided yoga class in the lounge</li>
+    <li>Certified yoga instructors for puppy yoga; supervised puppy interaction without a guided movement class in the lounge</li>
     <li>Customizable packages: Classic, Signature, and Luxury tiers</li>
     <li>Professional photography and enhanced setup in Signature; refreshment, branded merchandise, and other option inclusions depend on the selected package or confirmed quote</li>
   </ul>

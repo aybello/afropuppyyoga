@@ -107,7 +107,7 @@ export function buildEventDescription(params: {
       `Prepared for ${orgName}. Expected total attendance: ${guests}.`,
       "", "### Event scope for review", scope,
       "", "One combined payment covers the agreed event. Format, operating hours or session schedule, capacity, setup, staffing, room resets and puppy rest arrangements are confirmed with APY.",
-      "A lounge-only event does not include a guided yoga class unless separately agreed. Puppies are supervised throughout the event.",
+      "A lounge-only event does not include a guided movement class unless separately agreed. Puppies are supervised throughout the event.",
       "", "### Contact APY", "Email: afropuppyyoga@gmail.com", "Phone: +1 (289) 788-1885",
     ].join("\n");
   }

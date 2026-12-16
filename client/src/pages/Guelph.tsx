@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { ArrowRight, CalendarDays, MapPin, Star } from "lucide-react";
@@ -19,7 +20,7 @@ import { recoverPublicPortrait } from "@/lib/publicPortraitRecovery";
 
 const CANONICAL_URL = "https://afropuppyyoga.ca/puppy-yoga-guelph";
 const PAGE_TITLE = "Puppy Yoga Guelph | AfroPuppyYoga";
-const HERO_PHOTO = "/manus-storage/apy_portrait_chow_cuddle_nov01_52f30f49.jpg";
+const HERO_PHOTO = SITE_PHOTOS.guelphHero.src;
 const CALENDAR_URL =
   "https://lu.ma/embed/calendar/cal-Z474jeIbvUXskHE/events?theme=light&lt=light";
 const VENUE_NAME = "Emotion Dance Company";
@@ -28,16 +29,7 @@ const VENUE_GUIDANCE =
   "Find the venue, date and arrival details on your selected event listing before booking.";
 
 // These approved portraits show APY experiences, not a verified Guelph venue.
-const EXPERIENCE_PHOTOS = [
-  {
-    src: "/manus-storage/apy_portrait_golden_cuddle_oct19_d7e4953e.jpg",
-    alt: "Smiling guest cuddling a Golden Retriever puppy at AfroPuppyYoga",
-  },
-  {
-    src: "/manus-storage/apy_portrait_two_goldens_oct13_44cd44f3.jpg",
-    alt: "Smiling AfroPuppyYoga guest holding two Golden Retriever puppies",
-  },
-];
+const EXPERIENCE_PHOTOS = [SITE_PHOTOS.guelphFriends, SITE_PHOTOS.guelphPuppies];
 
 const EXPERIENCE_DETAILS = [
   {
@@ -92,7 +84,7 @@ export default function Guelph() {
     canonical: CANONICAL_URL,
     ogTitle: PAGE_TITLE,
     ogDescription: description,
-    ogImage: publicPortraitUrl(HERO_PHOTO),
+    ogImage: `https://afropuppyyoga.ca${HERO_PHOTO}`,
   });
 
   useEffect(() => {
@@ -221,9 +213,9 @@ export default function Guelph() {
                   <img
                     src={publicPortraitUrl(HERO_PHOTO)}
                     onError={recoverPublicPortrait}
-                    alt="Smiling guest holding a fluffy Chow Chow puppy at AfroPuppyYoga"
-                    width={1500}
-                    height={2000}
+                    alt={SITE_PHOTOS.guelphHero.alt}
+                    width={937}
+                    height={1250}
                     fetchPriority="high"
                     decoding="async"
                     className="block h-auto w-full"
@@ -306,8 +298,8 @@ export default function Guelph() {
                         src={publicPortraitUrl(photo.src)}
                         onError={recoverPublicPortrait}
                         alt={photo.alt}
-                        width={1500}
-                        height={2000}
+                        width={937}
+                        height={1250}
                         loading="lazy"
                         decoding="async"
                         className="block h-auto w-full"

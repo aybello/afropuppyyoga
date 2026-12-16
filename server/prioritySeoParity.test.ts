@@ -82,7 +82,7 @@ describe("priority page search and social metadata", () => {
     expect(html).not.toMatch(/Ontario.s #1/i);
     expect(crawler).not.toMatch(/third Ontario location/i);
     expect(html).toContain("1670 North Service Rd E");
-    expect(html).toContain("40 minutes of guided yoga");
+    expect(html).toContain("40 minutes of guided movement");
     expect(html).toContain("20 minutes of puppy play");
   });
 });

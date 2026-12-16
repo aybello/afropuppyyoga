@@ -19,13 +19,13 @@ describe("owner-approved planning-only event budgets", () => {
   it("prices a lounge without yoga", () => {
     const result = budget({ experience: "puppy_lounge" });
     assertRange(result, 1250, 1500);
-    expect(result.lines[0].label).toContain("no guided yoga");
+    expect(result.lines[0].label).toContain("no guided movement");
   });
   it.each([90, 120, 150, 180])("prices only supervised extensions for a %s-minute yoga event", durationMinutes => {
     const extra = (durationMinutes - 60) / 30;
     const result = budget({ durationMinutes });
     assertRange(result, 1500 + extra * 250, 1750 + extra * 375);
-    expect(result.notes.join(" ")).toContain("not additional guided yoga");
+    expect(result.notes.join(" ")).toContain("not additional guided movement");
   });
   it("prices an additional lounge session instead of multiplying its studio band", () => assertRange(budget({ experience: "puppy_lounge", schedule: "multiple", sessionCount: 2, guestsPerSession: 20, durationMinutes: 150 }, 40), 2000, 2500));
   it("prices the approved 40-guest two-yoga-session example", () => assertRange(budget({ schedule: "multiple", sessionCount: 2, guestsPerSession: 20, durationMinutes: 150 }, 40), 2500, 3000));

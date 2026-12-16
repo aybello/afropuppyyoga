@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 /* ============================================================
    Partnerships Page — AfroPuppyYoga
    5 partnership categories + real partners + inquiry form
@@ -194,13 +195,13 @@ export default function Partnerships() {
             </div>
             <div className="min-w-0 overflow-hidden rounded-[42%_42%_1.5rem_1.5rem] border border-border bg-secondary sm:rounded-[42%_42%_2rem_2rem]">
               <img
-                src="/manus-storage/apy_corporate_hero_202ea280.jpg"
-                alt="AfroPuppyYoga guests gathered together with puppies after a group session"
-                width={2133}
-                height={1600}
+                src={SITE_PHOTOS.partnerships.src}
+                alt={SITE_PHOTOS.partnerships.alt}
+                width={937}
+                height={1250}
                 fetchPriority="high"
                 decoding="async"
-                className="block h-auto w-full"
+                className="block w-full aspect-[2133/1600] object-cover" style={{ objectPosition: SITE_PHOTOS.partnerships.position }}
               />
             </div>
           </div>

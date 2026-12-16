@@ -1,3 +1,4 @@
+import { SITE_PHOTOS } from "@shared/sitePhotos";
 import LocationPage, { type LocationConfig } from "@/components/LocationPage";
 import { PUBLIC_LOCATION_LIST } from "@shared/publicLocations";
 import { PRIVATE_SEO_TITLE, PRIVATE_SEO_COPY, LOCATION_SOCIAL_IMAGE } from "@shared/prioritySeo";
@@ -12,7 +13,8 @@ const config: LocationConfig = {
   socialImage: LOCATION_SOCIAL_IMAGE,
   heroHeadline: "Private Puppy Yoga Events",
   heroSubline:
-    "Birthdays, bachelorettes, corporate wellness days, and more — choose guided puppy yoga or a supervised Puppy Play & Wellness Lounge without yoga, then plan the schedule and venue with us.",
+    "Birthdays, bachelorettes, corporate wellness days, and more — choose guided movement or a supervised Puppy Play & Wellness Lounge without yoga, then plan the schedule and venue with us.",
+  heroPhoto: SITE_PHOTOS.privateEvents,
   heroBg:
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663446228701/TnRBecMtwf5qQkTJcvZpfJ/apy_hero_bg-aDMPriKGFaJ3ZgQKWVBv5n.webp",
   venueName: "Your Venue or Ours",
@@ -94,7 +96,7 @@ const config: LocationConfig = {
     {
       question: "What is included in a private event?",
       answer:
-        "Standard studio puppy yoga includes guided yoga and puppy play, a certified yoga instructor and event host, mats and props, cleanup, and a curated Afrobeats playlist. Signature adds professional photography and an enhanced setup. Luxury is customized to the agreed scope. Puppy Play & Wellness Lounge has supervised puppy interaction, not a guided yoga class; its inclusions are confirmed in a custom quote. Refreshments, merchandise, and other options depend on the selected package and confirmed quote.",
+        "Standard studio puppy yoga includes guided movement and puppy play, a certified yoga instructor and event host, mats and props, cleanup, and a curated Afrobeats playlist. Signature adds professional photography and an enhanced setup. Luxury is customized to the agreed scope. Puppy Play & Wellness Lounge has supervised puppy interaction, not a guided movement class; its inclusions are confirmed in a custom quote. Refreshments, merchandise, and other options depend on the selected package and confirmed quote.",
     },
     {
       question: "How much does a private puppy yoga event cost?",

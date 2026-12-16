@@ -112,7 +112,7 @@ describe("private event planning budget panel", () => {
     expect(content).toContain("Guests at once 20");
     expect(content).toContain("Total attendance 60 guests");
     expect(content).toContain("off-site delivery/travel fee");
-    expect(content).toContain("No guided yoga is included");
+    expect(content).toContain("No guided movement is included");
   });
 
   it.each([
@@ -129,7 +129,7 @@ describe("private event planning budget panel", () => {
 
   it.each([
     { changes: {}, guests: 21, reason: "More than 20 guests" },
-    { changes: { schedule: "drop_in", durationMinutes: 120, concurrentGuests: 10 }, guests: 20, reason: "Short guided-yoga rotations" },
+    { changes: { schedule: "drop_in", durationMinutes: 120, concurrentGuests: 10 }, guests: 20, reason: "Short guided movement rotations" },
   ] as Array<{ changes: Partial<PrivateEventPreferences>; guests: number; reason: string }>)("explains manual review without inventing a price (%j)", ({ changes, guests, reason }) => {
     const html = render(changes, guests);
     expect(html).toContain('data-budget-kind="manual"');

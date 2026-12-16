@@ -3,11 +3,11 @@ import { z } from "zod";
 export const PRIVATE_EVENT_EXPERIENCES = {
   puppy_yoga: {
     name: "Private Puppy Yoga",
-    description: "Move, unwind and meet the puppies. A standard 60-minute experience with approximately 40 minutes of guided yoga and 20 minutes of puppy play.",
+    description: "Move, unwind and meet the puppies. A standard 60-minute experience with approximately 40 minutes of guided movement and 20 minutes of puppy play.",
   },
   puppy_lounge: {
     name: "Puppy Play & Wellness Lounge",
-    description: "Puppy cuddles without a guided yoga class. Supervised interaction for office socials, campuses and celebrations.",
+    description: "Puppy cuddles without a guided movement class. Supervised interaction for office socials, campuses and celebrations.",
   },
 } as const;
 export const PRIVATE_EVENT_SCHEDULES = {

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { SITE_PHOTOS } from "../shared/sitePhotos";
 import {
   FALLBACK_HERO_IMAGE,
   getNextHeroImageOnError,
@@ -46,15 +47,16 @@ describe("public website image references", () => {
     const about = readProjectFile("../client/src/components/sections/About.tsx");
     const gallery = readProjectFile("../client/src/components/sections/Gallery.tsx");
     const photos = gallery.split("const PHOTOS = [")[1].split("];")[0];
-    const sources = [...photos.matchAll(/src: (?:"([^"]+)"|`([^`]+)`)/g)]
-      .map(match => match[1] || match[2]);
+    const sources = [...photos.matchAll(/src: (?:"([^"]+)"|`([^`]+)`|SITE_PHOTOS\.(\w+)\.src)/g)]
+      .map(match => match[1] || match[2] || SITE_PHOTOS[match[3] as keyof typeof SITE_PHOTOS].src);
 
     expect(sources.slice(0, 3)).toEqual([
-      "/manus-storage/apy_portrait_golden_cuddle_oct19_d7e4953e.jpg",
-      "/manus-storage/apy_portrait_two_goldens_oct13_44cd44f3.jpg",
-      "/manus-storage/apy_portrait_chow_cuddle_nov01_52f30f49.jpg",
+      SITE_PHOTOS.galleryFriends.src,
+      SITE_PHOTOS.galleryGroup.src,
+      SITE_PHOTOS.galleryCuddle.src,
     ]);
-    expect(about).toContain(sources[0]);
+    expect(about).toContain("SITE_PHOTOS.homeAbout.src");
+    expect(sources).not.toContain(SITE_PHOTOS.homeAbout.src);
     expect(about).not.toContain("apy_kitchener_gallery_04_oct04_portrait_464e300c.jpg");
     expect(sources).toHaveLength(33);
     expect(new Set(sources).size).toBe(sources.length);

@@ -28,22 +28,22 @@ const timedRoutes = publicClassRoutes.slice(0, 4);
 
 describe("crawler public-class copy", () => {
   it("reflects the class format displayed on the homepage and shared city pages", () => {
-    expect(read("client/src/components/sections/Experience.tsx")).toContain("40 minutes of guided yoga with puppies");
+    expect(read("client/src/components/sections/Experience.tsx")).toContain("40 minutes of guided movement with puppies");
     expect(read("client/src/components/sections/Experience.tsx")).toContain("20 minutes of dedicated puppy playtime");
     const cityTemplate = read("client/src/components/LocationPage.tsx");
-    expect(cityTemplate).toContain('"40 minutes of guided yoga with puppies"');
+    expect(cityTemplate).toContain('"40 minutes of guided movement with puppies"');
     expect(cityTemplate).toContain('"20 minutes of dedicated puppy playtime"');
   });
 
   it.each(timedRoutes)("%s presents the 40/20 format in crawler HTML", path => {
     const html = crawl(path);
-    expect(html).toMatch(/40 minutes of guided yoga/i);
+    expect(html).toMatch(/40 minutes of guided movement/i);
     expect(html).toMatch(/20 minutes of (?:dedicated )?puppy playtime/i);
   });
 
-  it.each(publicClassRoutes)("%s does not assert 60 minutes of guided yoga or provided mats", path => {
+  it.each(publicClassRoutes)("%s does not assert 60 minutes of guided movement or provided mats", path => {
     const html = crawl(path);
-    expect(html).not.toMatch(/60[ -]minute(?:s)?\s+(?:of\s+)?guided yoga/i);
+    expect(html).not.toMatch(/60[ -]minute(?:s)?\s+(?:of\s+)?guided movement/i);
     expect(html).not.toMatch(/all yoga mats and props provided/i);
   });
 
