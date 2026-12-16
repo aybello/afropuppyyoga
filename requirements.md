@@ -2,7 +2,7 @@
 
 ## Homepage photo rotation
 
-The homepage’s existing first guest-and-puppy image rotates through the two existing alternates and all 53 supplied APY photos every 2 seconds with a soft 600ms fade. Keep the existing ivory/pink design, arched image area, copy, layout, reviews, partner strip, and all four booking-related buttons unchanged. This is a bounded extension, not a redesign.
+The homepage’s existing first guest-and-puppy image rotates through the two existing alternates and all 53 supplied APY photos every 2 seconds with a soft 600ms fade. Shuffle the alternate order independently on each visit and again after each full cycle. Show each working alternate once before repeating the set. The existing priority photograph remains first to preserve instant first-paint behavior. Keep the existing ivory/pink design, arched image area, copy, layout, reviews, partner strip, and all four booking-related buttons unchanged. This is a bounded extension, not a redesign.
 
 The existing optimized Chow photo remains the first image and retains its initial HTML preload, first-paint shell, finite source recovery and Retry behavior. Additional photos are lightweight, correctly oriented WebP derivatives. Preserve the whole group in the two landscape photos instead of cropping guests away. Request only one next photo at a time after the first image has loaded and while the hero is onscreen in a visible document. Keep at most the current, outgoing and next alternate mounted. Never replace a visible photo with an unloaded or failed image. Skip failed or timed-out alternates at a paced rate and keep a working photo visible.
 

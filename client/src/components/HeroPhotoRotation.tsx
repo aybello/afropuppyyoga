@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { nextHeroPhoto } from "@shared/heroRotation";
+import { createHeroPhotoOrder, nextHeroPhoto } from "@shared/heroRotation";
 import { EXTRA_HERO_PHOTOS } from "./heroPhotos";
 
 export { EXTRA_HERO_PHOTOS } from "./heroPhotos";
@@ -29,10 +29,12 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<number[]>([]);
   const [cooldown, setCooldown] = useState(false);
+  const [order, setOrder] = useState<number[]>([]);
   const current = useRef({ enabled, pending });
   current.current = { enabled, pending };
 
   useEffect(() => {
+    setOrder(createHeroPhotoOrder(EXTRA_HERO_PHOTOS.length));
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: Connection }).connection;
     const updatePreference = () => {
@@ -71,13 +73,13 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
   const canLoad = primaryReady && enabled && visible && inView;
   // Only one lookahead, never a preload/decode of the entire photo collection.
   useEffect(() => {
-    if (!canLoad || cooldown || pending !== null) return;
-    const next = nextHeroPhoto(active, EXTRA_HERO_PHOTOS.length, failed, primaryIsGolden);
+    if (!canLoad || cooldown || pending !== null || order.length === 0) return;
+    const next = nextHeroPhoto(active, EXTRA_HERO_PHOTOS.length, failed, primaryIsGolden, order);
     if (next !== null) {
       setPending(next);
       setReady(next === 0); // The permanent primary is already loaded.
     }
-  }, [canLoad, cooldown, pending, active, failed, primaryIsGolden]);
+  }, [canLoad, cooldown, pending, active, failed, primaryIsGolden, order]);
 
   const canRotate = canLoad && !hovered && !focused && pending !== null && ready;
   // Loading and every automatic pause end with a fresh two-second dwell.
@@ -86,6 +88,7 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
     const timer = window.setTimeout(() => {
       setPrevious(active);
       setActive(pending);
+      if (pending === 0) setOrder(createHeroPhotoOrder(EXTRA_HERO_PHOTOS.length));
       setPending(null);
       setReady(false);
     }, HERO_ROTATION_INTERVAL);
@@ -117,6 +120,10 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
   // while hidden/offscreen, with a fresh load budget when the hero returns.
   useEffect(() => {
     if (!canLoad || pending === null || pending === 0 || ready) return;
+    // A new shuffle can choose the still-mounted outgoing image after primary.
+    // Its load event already fired, so decode that existing node explicitly.
+    const existing = nodes.current.get(pending);
+    if (existing?.complete && existing.naturalWidth > 0) void photoLoaded(existing, pending);
     const timer = window.setTimeout(() => {
       const image = nodes.current.get(pending);
       if (image) photoFailed(pending, image);
