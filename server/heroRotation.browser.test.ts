@@ -11,7 +11,13 @@ it("keeps only the original priority photo in the first render without rotation 
   expect(HERO_ROTATION_INTERVAL).toBe(2000);
   expect(HERO_FADE_DURATION).toBe(600);
   expect(html).toContain('data-hero-photo="0"');
-  expect(EXTRA_HERO_PHOTOS).toHaveLength(53);
+  expect(EXTRA_HERO_PHOTOS).toHaveLength(104);
+  expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(104);
+  // IMG_3545(1).JPEG is an exact duplicate: only the original may be rostered,
+  // regardless of how parentheses or spaces are encoded in an asset filename.
+  expect(EXTRA_HERO_PHOTOS.filter(photo => /img_3545/i.test(decodeURIComponent(photo.src))).map(photo => photo.src)).toEqual([
+    "/manus-storage/public/apy-hero-img_3545-241498a5b6_71e27aee.webp",
+  ]);
   for (const photo of EXTRA_HERO_PHOTOS) expect(html).not.toContain(photo.src);
   expect(html).not.toMatch(/(?:Pause|Resume) (?:photos|photo rotation)/);
 });
@@ -155,7 +161,7 @@ describeBrowser("homepage photo rotation runtime", () => {
     return result;
   }
 
-  it("holds for two seconds, soft-fades numerically through all 54 photos and wraps without changing booking actions", async () => {
+  it(`holds for two seconds, soft-fades numerically through all ${EXTRA_HERO_PHOTOS.length + 1} photos and wraps without changing booking actions`, async () => {
     const { context, page, hero, alternateRequests, imageRequests } = await load();
     try {
       const actions = await bookingActions(page);
@@ -169,7 +175,8 @@ describeBrowser("homepage photo rotation runtime", () => {
       expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(1);
       await expectNoRotationControl(page);
       const total = EXTRA_HERO_PHOTOS.length + 1;
-      expect(total).toBe(54);
+      expect(total).toBe(105);
+      const visited: number[] = [];
       for (let before = 0; before < total; before++) {
         const after = (before + 1) % total;
         await waitForAlternates(hero, after);
@@ -182,19 +189,26 @@ describeBrowser("homepage photo rotation runtime", () => {
         expect(await hero.getAttribute("data-hero-photo")).toBe(String(before));
         await page.clock.runFor(100);
         expect(await hero.getAttribute("data-hero-photo")).toBe(String(after));
+        visited.push(Number(await hero.getAttribute("data-hero-photo")));
         await expectLayerBudget(hero);
       }
       await page.clock.runFor(HERO_FADE_DURATION);
       await waitForAlternates(hero, 1);
       await expectLayerBudget(hero, true);
       expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(visited).toEqual([...Array.from({ length: EXTRA_HERO_PHOTOS.length }, (_, index) => index + 1), 0]);
+      expect(new Set(visited).size).toBe(105);
       expect(new Set(alternateRequests).size).toBe(EXTRA_HERO_PHOTOS.length);
+      expect([...new Set(alternateRequests)]).toEqual(EXTRA_HERO_PHOTOS.map(photo => photo.src));
+      expect([...new Set(imageRequests)].filter(path => /img_3545/i.test(decodeURIComponent(path)))).toEqual([
+        "/manus-storage/public/apy-hero-img_3545-241498a5b6_71e27aee.webp",
+      ]);
       expect(imageRequests).not.toContain("/manus-storage/public/apy-hero-img_4492-5876977962_222f673a.webp");
       expect(imageRequests).not.toContain("/manus-storage/public/apy-hero-img_7225-fa16d071a9_c0594e64.webp");
       expect(await bookingActions(page)).toEqual(actions);
       await expectNoRotationControl(page);
     } finally { await context.close(); }
-  }, 60_000);
+  }, 90_000);
 
   it("randomizes independent sessions without repeating photos or preloading the collection", async () => {
     const sessions: Awaited<ReturnType<typeof load>>[] = [];
@@ -397,7 +411,7 @@ describeBrowser("homepage photo rotation runtime", () => {
     } finally { releaseAlternates(); await context.close(); }
   }, 30_000);
 
-  it("paces all failed candidates instead of bursting requests, then stops after the collection is exhausted", async () => {
+  it(`paces all ${EXTRA_HERO_PHOTOS.length} failed candidates instead of bursting requests, then stops after the collection is exhausted`, async () => {
     const { context, page, hero, alternateRequests, releaseAlternates } = await load({ failAlternates: true, delayFirstAlternate: true });
     try {
       await expect.poll(() => alternateRequests.length).toBe(1);
@@ -418,7 +432,7 @@ describeBrowser("homepage photo rotation runtime", () => {
       expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(0);
       await expectNoRotationControl(page);
     } finally { releaseAlternates(); await context.close(); }
-  }, 60_000);
+  }, 90_000);
 
   it("suspends stalled-candidate timeouts and new requests while hidden, then skips the timeout safely", async () => {
     const { context, page, hero, alternateRequests, releaseAlternates } = await load({ delayFirstAlternate: true });
