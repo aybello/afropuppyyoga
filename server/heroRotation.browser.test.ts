@@ -4,14 +4,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Hero from "../client/src/components/sections/Hero";
-import { EXTRA_HERO_PHOTOS, HERO_FADE_DURATION, HERO_ROTATION_INTERVAL } from "../client/src/components/HeroPhotoRotation";
+import { EXTRA_HERO_PHOTOS, HERO_FADE_DURATION, HERO_PHOTO_LOAD_TIMEOUT, HERO_ROTATION_INTERVAL } from "../client/src/components/HeroPhotoRotation";
 
 it("keeps only the original priority photo in the first render without rotation controls", () => {
   const html = renderToStaticMarkup(createElement(Hero));
   expect(HERO_ROTATION_INTERVAL).toBe(2000);
   expect(HERO_FADE_DURATION).toBe(600);
   expect(html).toContain('data-hero-photo="0"');
-  expect(EXTRA_HERO_PHOTOS).toHaveLength(2);
+  expect(EXTRA_HERO_PHOTOS).toHaveLength(55);
   for (const photo of EXTRA_HERO_PHOTOS) expect(html).not.toContain(photo.src);
   expect(html).not.toMatch(/(?:Pause|Resume) (?:photos|photo rotation)/);
 });
@@ -31,20 +31,60 @@ describeBrowser("homepage photo rotation runtime", () => {
   });
   afterAll(async () => { await browser?.close(); });
 
-  async function waitForAlternates(hero: any) {
-    await expect.poll(() => hero.locator('img[fetchpriority="low"]').evaluateAll((images: HTMLImageElement[]) =>
-      images.length === 2 && images.every(image => image.complete && image.naturalWidth > 0),
-    )).toBe(true);
-    await hero.locator('img[fetchpriority="low"]').evaluateAll((images: HTMLImageElement[]) => Promise.all(images.map(image => image.decode())));
+  // Network fulfillment and decode settle on the real browser event loop, not by
+  // fast-forwarding the virtual dwell/load timers. Only the one pending candidate
+  // needs to be ready; active/previous images are not a preloaded collection.
+  async function waitForAlternates(hero: any, expectedPending?: number) {
+    await expect.poll(() => hero.evaluate((element: HTMLElement, expected: number | undefined) => {
+      const pending = element.getAttribute("data-hero-pending");
+      if (pending === null || !/^\d+$/.test(pending) || element.getAttribute("data-hero-ready") !== "true") return false;
+      if (expected !== undefined && Number(pending) !== expected) return false;
+      if (pending === "0") return true;
+      const images = Array.from(element.querySelectorAll<HTMLImageElement>('img[fetchpriority="low"]'));
+      return images.length <= 3 && images.every(image => image.complete && image.naturalWidth > 0);
+    }, expectedPending)).toBe(true);
     await hero.page().waitForTimeout(50);
   }
 
-  async function load(options: { reducedMotion?: boolean; failAlternates?: boolean; delayAlternates?: boolean; delayPrimary?: boolean; primaryFailure?: boolean; saveData?: boolean } = {}) {
+  async function expectLayerBudget(hero: any, stable = false) {
+    expect(await hero.locator('img[fetchpriority="low"]').count()).toBeLessThanOrEqual(stable ? 2 : 3);
+    expect(await hero.locator('img[fetchpriority="high"]').count()).toBe(1);
+  }
+
+  async function setDocumentHidden(page: any, hidden: boolean) {
+    await page.evaluate((value: boolean) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: value ? "hidden" : "visible" });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+    await page.waitForTimeout(50);
+  }
+
+  async function load(options: {
+    reducedMotion?: boolean;
+    failAlternates?: boolean;
+    failFirstAlternate?: boolean;
+    decodeFailureFirst?: boolean;
+    delayAlternates?: boolean;
+    delayFirstAlternate?: boolean;
+    delayPrimary?: boolean;
+    primaryFailure?: boolean;
+    saveData?: boolean;
+  } = {}) {
     const context = await browser.newContext({ viewport: { width: 1366, height: 1100 }, reducedMotion: options.reducedMotion ? "reduce" : "no-preference", serviceWorkers: "block" });
     const page = await context.newPage();
     await page.clock.install();
     if (options.saveData) await page.addInitScript(() => { Object.defineProperty(navigator, "connection", { value: Object.assign(new EventTarget(), { saveData: true }) }); });
+    if (options.decodeFailureFirst) await page.addInitScript((firstSource: string) => {
+      const decode = HTMLImageElement.prototype.decode;
+      HTMLImageElement.prototype.decode = function () {
+        return new URL(this.currentSrc || this.src, location.href).pathname === firstSource
+          ? Promise.reject(new DOMException("Injected alternate decode failure", "EncodingError"))
+          : decode.call(this);
+      };
+    }, new URL(EXTRA_HERO_PHOTOS[0].src, url!).pathname);
     const image = readFileSync(new URL("../client/public/favicon-32x32.png", import.meta.url));
+    const alternatePaths = new Set(EXTRA_HERO_PHOTOS.map(photo => new URL(photo.src, url!).pathname));
+    const firstAlternate = new URL(EXTRA_HERO_PHOTOS[0].src, url!).pathname;
     const alternateRequests: string[] = [];
     let primaryFailure = !!options.primaryFailure;
     let releaseAlternates: () => void = () => {};
@@ -56,12 +96,13 @@ describeBrowser("homepage photo rotation runtime", () => {
       const target = new URL(request.url());
       if (target.pathname.startsWith("/api/")) return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
       if (request.resourceType() === "image") {
-        const extra = EXTRA_HERO_PHOTOS.some(photo => target.pathname === photo.src);
+        const extra = alternatePaths.has(target.pathname);
+        const first = extra && target.pathname === firstAlternate;
         const primary = !extra && /AByzDGho|zstgfhkhg|tkTWwpxw|apy_portrait_/.test(request.url());
         if (extra) alternateRequests.push(target.pathname);
-        if (extra && options.delayAlternates) await alternateGate;
+        if (extra && (options.delayAlternates || (first && options.delayFirstAlternate))) await alternateGate;
         if (primary && options.delayPrimary) await primaryGate;
-        if ((extra && options.failAlternates) || (primary && primaryFailure)) return route.abort();
+        if ((extra && options.failAlternates) || (first && options.failFirstAlternate) || (primary && primaryFailure)) return route.abort();
         return route.fulfill({ status: 200, contentType: "image/png", body: image });
       }
       if (target.origin !== new URL(url!).origin || !["GET", "HEAD"].includes(request.method())) return route.abort();
@@ -71,8 +112,8 @@ describeBrowser("homepage photo rotation runtime", () => {
     const hero = page.locator('[data-hero-photo]');
     await hero.waitFor({ state: "visible" });
     await hero.hover();
-    if (!options.reducedMotion && !options.saveData && !options.failAlternates && !options.delayAlternates && !options.delayPrimary && !options.primaryFailure) {
-      await waitForAlternates(hero);
+    if (!options.reducedMotion && !options.saveData && !options.failAlternates && !options.failFirstAlternate && !options.decodeFailureFirst && !options.delayAlternates && !options.delayFirstAlternate && !options.delayPrimary && !options.primaryFailure) {
+      await waitForAlternates(hero, 1);
     }
     // Pause the test clock while hovered, then leave to start a known fresh dwell.
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
@@ -96,8 +137,8 @@ describeBrowser("homepage photo rotation runtime", () => {
     return result;
   }
 
-  it("holds for two seconds, soft-fades through three photos and loops without changing any booking action", async () => {
-    const { context, page, hero } = await load();
+  it("holds for two seconds, soft-fades numerically through all 56 photos and wraps without changing booking actions", async () => {
+    const { context, page, hero, alternateRequests } = await load();
     try {
       const actions = await bookingActions(page);
       expect(actions.map(({ name, href, target }) => ({ name, href, target }))).toEqual([
@@ -106,33 +147,47 @@ describeBrowser("homepage photo rotation runtime", () => {
         { name: "Private Events", href: "/private-events/quote", target: null },
         { name: "Gift Cards", href: "https://luma.com/15iajebr", target: "_blank" },
       ]);
+      expect(alternateRequests).toEqual([EXTRA_HERO_PHOTOS[0].src]);
+      expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(1);
       await expectNoRotationControl(page);
-      for (const [before, after] of [["0", "1"], ["1", "2"], ["2", "0"]]) {
-        await page.clock.runFor(1900);
-        expect(await hero.getAttribute("data-hero-photo")).toBe(before);
+      const total = EXTRA_HERO_PHOTOS.length + 1;
+      expect(total).toBe(56);
+      for (let before = 0; before < total; before++) {
+        const after = (before + 1) % total;
+        await waitForAlternates(hero, after);
+        await expectLayerBudget(hero);
+        // First clear any previous fade, then complete the same two-second dwell.
+        await page.clock.runFor(HERO_FADE_DURATION);
+        await expectLayerBudget(hero, true);
+        if (before > 0) expect(await hero.locator('img[fetchpriority="low"]').evaluateAll((images: HTMLElement[]) => images.every(image => getComputedStyle(image).transitionDuration === "0.6s"))).toBe(true);
+        await page.clock.runFor(1900 - HERO_FADE_DURATION);
+        expect(await hero.getAttribute("data-hero-photo")).toBe(String(before));
         await page.clock.runFor(100);
-        expect(await hero.getAttribute("data-hero-photo")).toBe(after);
-        await expectNoRotationControl(page);
+        expect(await hero.getAttribute("data-hero-photo")).toBe(String(after));
+        await expectLayerBudget(hero);
       }
-      expect(await hero.locator('img[src*="apy-hero-golden_"]').evaluate((img: HTMLElement) => getComputedStyle(img).transitionDuration)).toBe("0.6s");
+      await page.clock.runFor(HERO_FADE_DURATION);
+      await waitForAlternates(hero, 1);
+      await expectLayerBudget(hero, true);
+      expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(new Set(alternateRequests).size).toBe(55);
       expect(await bookingActions(page)).toEqual(actions);
-      expect(await hero.locator('img[fetchpriority="high"]').count()).toBe(1);
-      expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(2);
+      await expectNoRotationControl(page);
     } finally { await context.close(); }
-  }, 30_000);
+  }, 60_000);
 
   it("pauses on hover and focus, then resumes with a fresh two-second dwell", async () => {
     const { context, page, hero } = await load();
     try {
       await page.clock.runFor(2000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("1");
+      await waitForAlternates(hero, 2);
       await hero.hover();
       await page.waitForTimeout(50);
       await page.clock.runFor(6000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("1");
       await page.mouse.move(0, 0);
-      // The control-free group is focused programmatically to exercise its real
-      // React focus gate without adding a visible control or a keyboard tab stop.
+      // Exercise the real focus gate without adding a visible control or tab stop.
       await hero.evaluate((element: HTMLElement) => { element.tabIndex = -1; element.focus(); });
       await page.waitForTimeout(50);
       await page.clock.runFor(6000);
@@ -148,30 +203,34 @@ describeBrowser("homepage photo rotation runtime", () => {
   }, 30_000);
 
   it("pauses for hidden documents and offscreen photos, then resumes with a fresh two-second dwell", async () => {
-    const { context, page, hero } = await load();
+    const { context, page, hero, alternateRequests } = await load();
     try {
       await page.clock.runFor(2000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("1");
-      await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" }); document.dispatchEvent(new Event("visibilitychange")); });
-      await page.waitForTimeout(50);
-      await page.clock.runFor(6000);
+      await waitForAlternates(hero, 2);
+      await setDocumentHidden(page, true);
+      const hiddenRequests = alternateRequests.length;
+      await page.clock.runFor(16000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("1");
-      await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" }); document.dispatchEvent(new Event("visibilitychange")); });
-      await page.waitForTimeout(50);
+      expect(alternateRequests).toHaveLength(hiddenRequests);
+      await setDocumentHidden(page, false);
       await page.clock.runFor(1900);
       expect(await hero.getAttribute("data-hero-photo")).toBe("1");
       await page.clock.runFor(100);
       expect(await hero.getAttribute("data-hero-photo")).toBe("2");
+      await waitForAlternates(hero, 3);
       await page.evaluate(() => window.scrollTo({ top: 1800, behavior: "instant" }));
       await page.waitForTimeout(100);
-      await page.clock.runFor(6000);
+      const offscreenRequests = alternateRequests.length;
+      await page.clock.runFor(16000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("2");
+      expect(alternateRequests).toHaveLength(offscreenRequests);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await page.waitForTimeout(100);
       await page.clock.runFor(1900);
       expect(await hero.getAttribute("data-hero-photo")).toBe("2");
       await page.clock.runFor(100);
-      expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(await hero.getAttribute("data-hero-photo")).toBe("3");
     } finally { await context.close(); }
   }, 30_000);
 
@@ -203,10 +262,11 @@ describeBrowser("homepage photo rotation runtime", () => {
       expect(await hero.getAttribute("data-hero-photo")).toBe("1");
       await page.emulateMedia({ reducedMotion: "reduce" });
       await expect.poll(() => hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(0);
       await page.clock.runFor(11000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("0");
       await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.waitForTimeout(50);
+      await waitForAlternates(hero, 1);
       await page.clock.runFor(2000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("1");
       await page.evaluate(() => {
@@ -217,6 +277,7 @@ describeBrowser("homepage photo rotation runtime", () => {
       await expect.poll(() => hero.getAttribute("data-hero-photo")).toBe("0");
       await page.clock.runFor(11000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(0);
       expect(await hero.locator('img[fetchpriority="low"]').evaluateAll((images: HTMLElement[]) => images.every(image => getComputedStyle(image).transitionDuration === "0s"))).toBe(true);
       await expectNoRotationControl(page);
     } finally { await context.close(); }
@@ -230,23 +291,106 @@ describeBrowser("homepage photo rotation runtime", () => {
       expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(0);
       expect(alternateRequests).toEqual([]);
       releasePrimary();
-      await waitForAlternates(hero);
+      await waitForAlternates(hero, 1);
+      expect(alternateRequests).toHaveLength(1);
       await page.clock.runFor(2000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("1");
     } finally { releasePrimary(); await context.close(); }
   }, 30_000);
 
-  it("never advances to an alternate while it is still loading", async () => {
-    const { context, page, hero, releaseAlternates } = await load({ delayAlternates: true });
+  it("never advances while loading and requests only one candidate before the first advance", async () => {
+    const { context, page, hero, alternateRequests, releaseAlternates } = await load({ delayAlternates: true });
     try {
-      await page.clock.runFor(16000);
+      await expect.poll(() => alternateRequests.length).toBe(1);
+      await page.clock.runFor(4000);
       expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(await hero.getAttribute("data-hero-pending")).toBe("1");
+      expect(await hero.getAttribute("data-hero-ready")).toBe("false");
+      expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(1);
+      expect(alternateRequests).toHaveLength(1);
       releaseAlternates();
-      await waitForAlternates(hero);
+      await waitForAlternates(hero, 1);
+      await page.clock.runFor(1900);
+      expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(alternateRequests).toHaveLength(1);
+      await page.clock.runFor(100);
+      expect(await hero.getAttribute("data-hero-photo")).toBe("1");
+      await waitForAlternates(hero, 2);
+      expect(alternateRequests).toHaveLength(2);
+    } finally { releaseAlternates(); await context.close(); }
+  }, 30_000);
+
+  for (const failure of ["failFirstAlternate", "decodeFailureFirst"] as const) it(`skips a candidate after ${failure} with a paced retry and a fresh dwell`, async () => {
+    const { context, page, hero, alternateRequests, releaseAlternates } = await load({ [failure]: true, delayFirstAlternate: true });
+    try {
+      await expect.poll(() => alternateRequests.length).toBe(1);
+      releaseAlternates();
+      await expect.poll(() => hero.getAttribute("data-hero-pending")).toBe(null);
+      expect(await hero.getAttribute("data-hero-ready")).toBe("false");
+      await page.clock.runFor(1900);
+      expect(alternateRequests).toHaveLength(1);
+      expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      await page.clock.runFor(100);
+      await waitForAlternates(hero, 2);
+      expect(alternateRequests).toEqual([EXTRA_HERO_PHOTOS[0].src, EXTRA_HERO_PHOTOS[1].src]);
       await page.clock.runFor(1900);
       expect(await hero.getAttribute("data-hero-photo")).toBe("0");
       await page.clock.runFor(100);
-      expect(await hero.getAttribute("data-hero-photo")).toBe("1");
+      expect(await hero.getAttribute("data-hero-photo")).toBe("2");
+      await expectLayerBudget(hero);
+      await expectNoRotationControl(page);
+    } finally { releaseAlternates(); await context.close(); }
+  }, 30_000);
+
+  it("paces all failed candidates instead of bursting requests, then stops after the collection is exhausted", async () => {
+    const { context, page, hero, alternateRequests, releaseAlternates } = await load({ failAlternates: true, delayFirstAlternate: true });
+    try {
+      await expect.poll(() => alternateRequests.length).toBe(1);
+      releaseAlternates();
+      await expect.poll(() => hero.getAttribute("data-hero-pending")).toBe(null);
+      for (let failed = 1; failed < EXTRA_HERO_PHOTOS.length; failed++) {
+        await page.clock.runFor(1900);
+        expect(alternateRequests).toHaveLength(failed);
+        await page.clock.runFor(100);
+        await expect.poll(() => alternateRequests.length).toBe(failed + 1);
+        await expect.poll(() => hero.getAttribute("data-hero-pending")).toBe(null);
+        expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+        await expectLayerBudget(hero, true);
+      }
+      await page.clock.runFor(60000);
+      expect(alternateRequests).toEqual(EXTRA_HERO_PHOTOS.map(photo => photo.src));
+      expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(0);
+      await expectNoRotationControl(page);
+    } finally { releaseAlternates(); await context.close(); }
+  }, 60_000);
+
+  it("suspends stalled-candidate timeouts and new requests while hidden, then skips the timeout safely", async () => {
+    const { context, page, hero, alternateRequests, releaseAlternates } = await load({ delayFirstAlternate: true });
+    try {
+      await expect.poll(() => alternateRequests.length).toBe(1);
+      await setDocumentHidden(page, true);
+      await page.clock.runFor(HERO_PHOTO_LOAD_TIMEOUT * 2);
+      expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+      expect(await hero.getAttribute("data-hero-pending")).toBe("1");
+      expect(alternateRequests).toHaveLength(1);
+      await setDocumentHidden(page, false);
+      await page.clock.runFor(HERO_PHOTO_LOAD_TIMEOUT - 1);
+      expect(await hero.getAttribute("data-hero-pending")).toBe("1");
+      expect(alternateRequests).toHaveLength(1);
+      await page.clock.runFor(1);
+      await expect.poll(() => hero.getAttribute("data-hero-pending")).toBe(null);
+      await page.clock.runFor(1900);
+      expect(alternateRequests).toHaveLength(1);
+      await page.clock.runFor(100);
+      await waitForAlternates(hero, 2);
+      await page.clock.runFor(2000);
+      expect(await hero.getAttribute("data-hero-photo")).toBe("2");
+      releaseAlternates();
+      await waitForAlternates(hero, 3);
+      expect(await hero.getAttribute("data-hero-photo")).toBe("2");
+      expect(await hero.locator(`img[src="${EXTRA_HERO_PHOTOS[0].src}"]`).count()).toBe(0);
+      await expectLayerBudget(hero);
     } finally { releaseAlternates(); await context.close(); }
   }, 30_000);
 
@@ -262,7 +406,7 @@ describeBrowser("homepage photo rotation runtime", () => {
       await retry.click();
       await page.mouse.move(0, 0);
       await page.locator("h1").click();
-      await waitForAlternates(hero);
+      await waitForAlternates(hero, 1);
       expect(await retry.count()).toBe(0);
       expect(await hero.locator('img[fetchpriority="high"]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
       await expectNoRotationControl(page);
