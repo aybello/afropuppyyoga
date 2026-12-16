@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { nextHeroPhoto } from "@shared/heroRotation";
+import { EXTRA_HERO_PHOTOS } from "./heroPhotos";
 
+export { EXTRA_HERO_PHOTOS } from "./heroPhotos";
 export const HERO_ROTATION_INTERVAL = 2000;
 export const HERO_FADE_DURATION = 600;
-export const EXTRA_HERO_PHOTOS = [
-  { src: "/manus-storage/public/apy-hero-golden_eaf800cc.webp", alt: "Smiling guest holding a Golden Retriever puppy at AfroPuppyYoga", width: 937, height: 1250 },
-  { src: "/manus-storage/public/apy-hero-two-goldens_2bfa8fb5.webp", alt: "Guest cuddling two Golden Retriever puppies at AfroPuppyYoga", width: 1000, height: 1000 },
-] as const;
+export const HERO_PHOTO_LOAD_TIMEOUT = 10_000;
 
 type Connection = EventTarget & { saveData?: boolean };
 
@@ -17,26 +17,35 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
   primaryIsGolden: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
-  const mounted = useRef(false);
+  const nodes = useRef(new Map<number, HTMLImageElement>());
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [ready, setReady] = useState<number[]>([]);
   const [active, setActive] = useState(0);
   const [previous, setPrevious] = useState<number | null>(null);
+  const [pending, setPending] = useState<number | null>(null);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState<number[]>([]);
+  const [cooldown, setCooldown] = useState(false);
+  const current = useRef({ enabled, pending });
+  current.current = { enabled, pending };
 
   useEffect(() => {
-    mounted.current = true;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: Connection }).connection;
     const updatePreference = () => {
       const allowRotation = !motion.matches && !connection?.saveData;
+      current.current.enabled = allowRotation;
       setEnabled(allowRotation);
       if (!allowRotation) {
+        current.current.pending = null;
         setActive(0);
         setPrevious(null);
+        setPending(null);
+        setReady(false);
+        setCooldown(false);
       }
     };
     const updateVisibility = () => setVisible(document.visibilityState === "visible");
@@ -51,7 +60,7 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
     if (observer && container.current) observer.observe(container.current);
     else setInView(true);
     return () => {
-      mounted.current = false;
+      current.current.enabled = false;
       motion.removeEventListener("change", updatePreference);
       connection?.removeEventListener("change", updatePreference);
       document.removeEventListener("visibilitychange", updateVisibility);
@@ -59,18 +68,29 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
     };
   }, []);
 
-  const slides = [0, ...ready.filter(index => !(primaryIsGolden && index === 1))];
-  const canRotate = primaryReady && enabled && visible && inView && !hovered && !focused && slides.length > 1;
-  // A fresh dwell after resume prevents an immediate or catch-up transition.
+  const canLoad = primaryReady && enabled && visible && inView;
+  // Only one lookahead, never a preload/decode of the entire photo collection.
   useEffect(() => {
-    if (!canRotate) return;
+    if (!canLoad || cooldown || pending !== null) return;
+    const next = nextHeroPhoto(active, EXTRA_HERO_PHOTOS.length, failed, primaryIsGolden);
+    if (next !== null) {
+      setPending(next);
+      setReady(next === 0); // The permanent primary is already loaded.
+    }
+  }, [canLoad, cooldown, pending, active, failed, primaryIsGolden]);
+
+  const canRotate = canLoad && !hovered && !focused && pending !== null && ready;
+  // Loading and every automatic pause end with a fresh two-second dwell.
+  useEffect(() => {
+    if (!canRotate || pending === null) return;
     const timer = window.setTimeout(() => {
-      const next = slides[(slides.indexOf(active) + 1) % slides.length];
       setPrevious(active);
-      setActive(next);
+      setActive(pending);
+      setPending(null);
+      setReady(false);
     }, HERO_ROTATION_INTERVAL);
     return () => window.clearTimeout(timer);
-  }, [canRotate, active, ready, primaryIsGolden]);
+  }, [canRotate, active, pending]);
 
   useEffect(() => {
     if (previous === null) return;
@@ -78,34 +98,66 @@ export default function HeroPhotoRotation({ children, className, primaryReady, p
     return () => window.clearTimeout(timer);
   }, [active, previous]);
 
+  useEffect(() => {
+    if (!canLoad || !cooldown) return;
+    const timer = window.setTimeout(() => setCooldown(false), HERO_ROTATION_INTERVAL);
+    return () => window.clearTimeout(timer);
+  }, [canLoad, cooldown]);
+
+  function photoFailed(index: number, image: HTMLImageElement) {
+    if (!current.current.enabled || current.current.pending !== index || nodes.current.get(index) !== image || !image.isConnected) return;
+    current.current.pending = null;
+    setFailed(values => values.includes(index) ? values : [...values, index]);
+    setPending(null);
+    setReady(false);
+    setCooldown(true);
+  }
+
+  // A stalled candidate cannot freeze the whole collection. Timeouts are suspended
+  // while hidden/offscreen, with a fresh load budget when the hero returns.
+  useEffect(() => {
+    if (!canLoad || pending === null || pending === 0 || ready) return;
+    const timer = window.setTimeout(() => {
+      const image = nodes.current.get(pending);
+      if (image) photoFailed(pending, image);
+    }, HERO_PHOTO_LOAD_TIMEOUT);
+    return () => window.clearTimeout(timer);
+  }, [canLoad, pending, ready]);
+
   async function photoLoaded(image: HTMLImageElement, index: number) {
     try {
       await image.decode();
-      if (mounted.current && image.naturalWidth > 0) {
-        setReady(current => current.includes(index) ? current : [...current, index].sort());
+      if (current.current.enabled && current.current.pending === index && nodes.current.get(index) === image && image.isConnected && image.naturalWidth > 0) {
+        setReady(true);
       }
     } catch {
-      // A failed alternate never replaces the working photograph.
+      photoFailed(index, image);
     }
   }
 
+  const layers = primaryReady && enabled
+    ? Array.from(new Set([active, previous, pending])).filter((index): index is number => index !== null && index > 0)
+    : [];
+
   return (
     <div ref={container} className={className} role="group" aria-label="APY guest photos" aria-live="off"
-      data-hero-photo={active}
+      data-hero-photo={active} data-hero-pending={pending ?? undefined} data-hero-ready={ready}
       onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
       <div className="absolute inset-0" aria-hidden={active !== 0}>{children}</div>
-      {primaryReady && (enabled || ready.length > 0) && EXTRA_HERO_PHOTOS.map((photo, offset) => {
-        const index = offset + 1;
-        if (primaryIsGolden && index === 1) return null;
-        return <img key={photo.src} src={photo.src} alt={active === index ? photo.alt : ""}
+      {layers.map(index => {
+        const photo = EXTRA_HERO_PHOTOS[index - 1];
+        return <img key={photo.src} ref={node => { if (node) nodes.current.set(index, node); else nodes.current.delete(index); }}
+          src={photo.src} alt={active === index ? photo.alt : ""}
           aria-hidden={active !== index} width={photo.width} height={photo.height}
           loading="eager" decoding="async" fetchPriority="low"
           onLoad={event => { void photoLoaded(event.currentTarget, index); }}
-          className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
-          style={{ opacity: active === index || (active !== 0 && previous === index) ? 1 : 0,
+          onError={event => photoFailed(index, event.currentTarget)}
+          className="absolute inset-0 h-full w-full object-center pointer-events-none"
+          style={{ objectFit: photo.fit ?? "cover", objectPosition: photo.position ?? "50% 50%", backgroundColor: "#FDE9EF",
+            opacity: active === index || (active !== 0 && previous === index) ? 1 : 0,
             zIndex: active === index ? 2 : 1,
             transition: enabled ? `opacity ${HERO_FADE_DURATION}ms ease-in-out` : "none" }} />;
       })}
