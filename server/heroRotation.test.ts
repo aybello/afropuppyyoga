@@ -3,27 +3,28 @@ import { createHeroPhotoOrder, nextHeroPhoto } from "../shared/heroRotation";
 import { EXTRA_HERO_PHOTOS } from "../client/src/components/heroPhotos";
 
 describe("expanded homepage photo roster", () => {
-  it("includes the two existing alternates and all 53 uploaded photos with unique public paths", () => {
-    expect(EXTRA_HERO_PHOTOS).toHaveLength(55);
-    expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(55);
+  it("keeps the two existing alternates and 51 uploaded portraits, excluding landscape photos", () => {
+    expect(EXTRA_HERO_PHOTOS).toHaveLength(53);
+    expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(53);
     for (const photo of EXTRA_HERO_PHOTOS) {
       expect(photo.src).toMatch(/^\/manus-storage\/public\/.+\.webp$/);
+      expect(photo.src).not.toMatch(/img_(?:4492|7225)-/);
       expect(photo.alt).toContain("AfroPuppyYoga");
       expect(photo.width).toBeGreaterThan(0);
       expect(photo.height).toBeGreaterThan(0);
       expect(Math.max(photo.width, photo.height)).toBeLessThanOrEqual(1250);
-      if (photo.width > photo.height) expect(photo.fit).toBe("contain");
+      expect(photo.width).toBeLessThanOrEqual(photo.height);
     }
   });
 
   it("traverses every photo in numeric order past nine and returns to primary", () => {
     let active = 0;
     const seen = [];
-    for (let step = 0; step < 56; step++) {
+    for (let step = 0; step < EXTRA_HERO_PHOTOS.length + 1; step++) {
       active = nextHeroPhoto(active, EXTRA_HERO_PHOTOS.length, [], false)!;
       seen.push(active);
     }
-    expect(seen).toEqual([...Array.from({ length: 55 }, (_, offset) => offset + 1), 0]);
+    expect(seen).toEqual([...Array.from({ length: EXTRA_HERO_PHOTOS.length }, (_, offset) => offset + 1), 0]);
   });
 
   it("skips only failed alternates and the existing golden fallback duplicate", () => {

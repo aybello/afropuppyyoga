@@ -142,20 +142,6 @@ export const EXTRA_HERO_PHOTOS: readonly HeroPhoto[] = [
     "alt": "Guest cuddling a cream puppy over their shoulder at AfroPuppyYoga"
   },
   {
-    "src": "/manus-storage/public/apy-hero-img_4492-5876977962_222f673a.webp",
-    "width": 1100,
-    "height": 825,
-    "alt": "Group of guests seated together with puppies after yoga at AfroPuppyYoga",
-    "fit": "contain"
-  },
-  {
-    "src": "/manus-storage/public/apy-hero-img_7225-fa16d071a9_c0594e64.webp",
-    "width": 1100,
-    "height": 825,
-    "alt": "Friends seated together holding puppies at class at AfroPuppyYoga",
-    "fit": "contain"
-  },
-  {
     "src": "/manus-storage/public/apy-hero-img_7777-efb44fd694_3bf879b3.webp",
     "width": 937,
     "height": 1250,
