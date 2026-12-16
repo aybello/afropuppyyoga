@@ -3,12 +3,14 @@ import { createHeroPhotoOrder, nextHeroPhoto } from "../shared/heroRotation";
 import { EXTRA_HERO_PHOTOS } from "../client/src/components/heroPhotos";
 
 describe("expanded homepage photo roster", () => {
-  it("keeps the two existing alternates and 51 uploaded portraits, excluding landscape photos", () => {
-    expect(EXTRA_HERO_PHOTOS).toHaveLength(53);
-    expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(53);
+  it("keeps the two existing alternates and 102 uploaded portraits, excluding landscapes and duplicates", () => {
+    expect(EXTRA_HERO_PHOTOS).toHaveLength(104);
+    expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(104);
+    expect(EXTRA_HERO_PHOTOS.filter(photo => photo.src.includes("img_3545-"))).toHaveLength(1);
     for (const photo of EXTRA_HERO_PHOTOS) {
       expect(photo.src).toMatch(/^\/manus-storage\/public\/.+\.webp$/);
       expect(photo.src).not.toMatch(/img_(?:4492|7225)-/);
+      expect(photo.src).not.toContain("img_3545(1)");
       expect(photo.alt).toContain("AfroPuppyYoga");
       expect(photo.width).toBeGreaterThan(0);
       expect(photo.height).toBeGreaterThan(0);
@@ -28,30 +30,33 @@ describe("expanded homepage photo roster", () => {
   });
 
   it("skips only failed alternates and the existing golden fallback duplicate", () => {
-    expect(nextHeroPhoto(0, 55, [], true)).toBe(2);
-    expect(nextHeroPhoto(0, 55, [1, 2, 3], false)).toBe(4);
-    expect(nextHeroPhoto(9, 55, [10], false)).toBe(11);
-    expect(nextHeroPhoto(55, 55, [], true)).toBe(0);
+    const count = EXTRA_HERO_PHOTOS.length;
+    expect(nextHeroPhoto(0, count, [], true)).toBe(2);
+    expect(nextHeroPhoto(0, count, [1, 2, 3], false)).toBe(4);
+    expect(nextHeroPhoto(9, count, [10], false)).toBe(11);
+    expect(nextHeroPhoto(count, count, [], true)).toBe(0);
   });
 
   it("stops scanning when all alternates failed instead of repeatedly retrying them", () => {
-    const failed = Array.from({ length: 55 }, (_, offset) => offset + 1);
-    expect(nextHeroPhoto(0, 55, failed, false)).toBeNull();
-    expect(nextHeroPhoto(20, 55, failed, false)).toBe(0);
+    const count = EXTRA_HERO_PHOTOS.length;
+    const failed = Array.from({ length: count }, (_, offset) => offset + 1);
+    expect(nextHeroPhoto(0, count, failed, false)).toBeNull();
+    expect(nextHeroPhoto(20, count, failed, false)).toBe(0);
     expect(nextHeroPhoto(0, 0, [], false)).toBeNull();
   });
 
   it("shuffles all alternates without omissions or repeats while preserving primary first", () => {
-    const order = createHeroPhotoOrder(55, () => 0.25);
+    const count = EXTRA_HERO_PHOTOS.length;
+    const order = createHeroPhotoOrder(count, () => 0.25);
     expect(order[0]).toBe(0);
-    expect(order).toHaveLength(56);
-    expect(new Set(order).size).toBe(56);
-    expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 56 }, (_, index) => index));
-    expect(order).not.toEqual(createHeroPhotoOrder(55, () => 0.75));
+    expect(order).toHaveLength(count + 1);
+    expect(new Set(order).size).toBe(count + 1);
+    expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: count + 1 }, (_, index) => index));
+    expect(order).not.toEqual(createHeroPhotoOrder(count, () => 0.75));
     let active = 0;
     const seen = [];
-    for (let step = 0; step < 56; step++) {
-      active = nextHeroPhoto(active, 55, [], false, order)!;
+    for (let step = 0; step < count + 1; step++) {
+      active = nextHeroPhoto(active, count, [], false, order)!;
       seen.push(active);
     }
     expect(seen).toEqual([...order.slice(1), 0]);
