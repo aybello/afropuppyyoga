@@ -69,10 +69,26 @@ describeBrowser("homepage photo rotation runtime", () => {
     delayPrimary?: boolean;
     primaryFailure?: boolean;
     saveData?: boolean;
+    randomSeed?: number;
   } = {}) {
     const context = await browser.newContext({ viewport: { width: 1366, height: 1100 }, reducedMotion: options.reducedMotion ? "reduce" : "no-preference", serviceWorkers: "block" });
     const page = await context.newPage();
     await page.clock.install();
+    // Keep the safety tests' numeric order without exposing an application test
+    // switch; seeded sessions exercise the production shuffle in the browser.
+    await page.addInitScript((seed: number | undefined) => {
+      if (seed === undefined) {
+        Math.random = () => 0.99999999;
+        return;
+      }
+      let state = seed >>> 0;
+      Math.random = () => {
+        state = (state + 0x6d2b79f5) >>> 0;
+        let value = Math.imul(state ^ (state >>> 15), state | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+      };
+    }, options.randomSeed);
     if (options.saveData) await page.addInitScript(() => { Object.defineProperty(navigator, "connection", { value: Object.assign(new EventTarget(), { saveData: true }) }); });
     if (options.decodeFailureFirst) await page.addInitScript((firstSource: string) => {
       const decode = HTMLImageElement.prototype.decode;
@@ -113,7 +129,7 @@ describeBrowser("homepage photo rotation runtime", () => {
     await hero.waitFor({ state: "visible" });
     await hero.hover();
     if (!options.reducedMotion && !options.saveData && !options.failAlternates && !options.failFirstAlternate && !options.decodeFailureFirst && !options.delayAlternates && !options.delayFirstAlternate && !options.delayPrimary && !options.primaryFailure) {
-      await waitForAlternates(hero, 1);
+      await waitForAlternates(hero, options.randomSeed === undefined ? 1 : undefined);
     }
     // Pause the test clock while hovered, then leave to start a known fresh dwell.
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
@@ -175,6 +191,41 @@ describeBrowser("homepage photo rotation runtime", () => {
       await expectNoRotationControl(page);
     } finally { await context.close(); }
   }, 60_000);
+
+  it("randomizes independent sessions without repeating photos or preloading the collection", async () => {
+    const sessions: Awaited<ReturnType<typeof load>>[] = [];
+    try {
+      for (const randomSeed of [1, 2]) sessions.push(await load({ randomSeed }));
+      const firstPending = await Promise.all(sessions.map(({ hero }) => hero.getAttribute("data-hero-pending")));
+      expect(firstPending[0]).not.toBe(firstPending[1]);
+
+      for (const { page, hero, alternateRequests } of sessions) {
+        expect(await hero.getAttribute("data-hero-photo")).toBe("0");
+        const initialPending = Number(await hero.getAttribute("data-hero-pending"));
+        expect(initialPending).toBeGreaterThan(0);
+        expect(initialPending).toBeLessThanOrEqual(EXTRA_HERO_PHOTOS.length);
+        expect(alternateRequests).toEqual([EXTRA_HERO_PHOTOS[initialPending - 1].src]);
+        expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(1);
+        const seen = new Set([0]);
+        for (let transition = 0; transition < 6; transition++) {
+          await waitForAlternates(hero);
+          const pending = Number(await hero.getAttribute("data-hero-pending"));
+          expect(pending).toBeGreaterThan(0);
+          expect(pending).toBeLessThanOrEqual(EXTRA_HERO_PHOTOS.length);
+          expect(seen.has(pending)).toBe(false);
+          await page.clock.runFor(HERO_ROTATION_INTERVAL);
+          expect(await hero.getAttribute("data-hero-photo")).toBe(String(pending));
+          seen.add(pending);
+          await expectLayerBudget(hero);
+        }
+        expect(seen.size).toBe(7);
+        await page.clock.runFor(HERO_FADE_DURATION);
+        await waitForAlternates(hero);
+        await expectLayerBudget(hero, true);
+        await expectNoRotationControl(page);
+      }
+    } finally { await Promise.all(sessions.map(({ context }) => context.close())); }
+  }, 30_000);
 
   it("pauses on hover and focus, then resumes with a fresh two-second dwell", async () => {
     const { context, page, hero } = await load();
