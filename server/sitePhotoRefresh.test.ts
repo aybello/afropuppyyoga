@@ -39,8 +39,9 @@ describe("distinct authentic static marketing photos", () => {
   it("keeps the private-events hero's original wide frame instead of making the page taller", () => {
     const location = source("client/src/components/LocationPage.tsx");
     expect(location).toContain('config.heroPhoto ? "block w-full aspect-[1920/1072] object-cover" : "block w-full h-auto"');
-    expect(location).toContain("width={config.heroPhoto?.width}");
-    expect(location).toContain("height={config.heroPhoto?.height}");
+    expect(location).toContain("width={heroPhoto?.width}");
+    expect(location).toContain("height={heroPhoto?.height}");
+    expect(location).toContain("width={photo.width} height={photo.height}");
     expect(source("client/src/pages/PrivatePuppyYogaEvents.tsx")).toContain("heroPhoto: SITE_PHOTOS.privateEvents");
   });
 

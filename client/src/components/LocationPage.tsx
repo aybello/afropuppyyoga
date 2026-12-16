@@ -76,7 +76,7 @@ export interface LocationConfig {
   /** Whether this location is "coming soon" */
   comingSoon?: boolean;
   /** City-specific real photos — up to 4 items. Each has src and alt. */
-  photos?: { src: string; alt: string }[];
+  photos?: { src: string; alt: string; width?: number; height?: number }[];
   /** FAQ items specific to this location */
   faqs: LocationFAQ[];
   /** Schema.org address for LocalBusiness */
@@ -296,8 +296,8 @@ export default function LocationPage({ config }: Props) {
                 src={publicPortraitUrl(heroSrc)}
                 onError={recoverPublicPortrait}
                 alt={heroPhoto?.alt ?? "Guests and puppies at an AfroPuppyYoga class"}
-                width={config.heroPhoto?.width}
-                height={config.heroPhoto?.height}
+                width={heroPhoto?.width}
+                height={heroPhoto?.height}
                 className={config.heroPhoto ? "block w-full aspect-[1920/1072] object-cover" : "block w-full h-auto"}
                 style={config.heroPhoto ? { objectPosition: config.heroPhoto.position } : undefined}
                 fetchPriority="high"
@@ -444,7 +444,7 @@ export default function LocationPage({ config }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
               {config.photos.map((photo, i) => (
                 <figure key={i} className="rounded-2xl overflow-hidden bg-blush border border-border">
-                  <img src={publicPortraitUrl(photo.src)} onError={recoverPublicPortrait} alt={photo.alt} className="block w-full h-auto" loading="lazy" decoding="async" />
+                  <img src={publicPortraitUrl(photo.src)} width={photo.width} height={photo.height} onError={recoverPublicPortrait} alt={photo.alt} className="block w-full h-auto" loading="lazy" decoding="async" />
                 </figure>
               ))}
             </div>

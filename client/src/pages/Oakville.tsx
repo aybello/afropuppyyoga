@@ -24,7 +24,7 @@ const config: LocationConfig = {
   photos: [
     { src: "/manus-storage/apy_oakville_01_53c61421.jpg", alt: "Guests holding puppies at AfroPuppyYoga Oakville" },
     { src: "/manus-storage/apy_oakville_02_5e215788.jpg", alt: "Group puppy yoga class at AfroPuppyYoga Oakville" },
-    { src: SITE_PHOTOS.oakville.src, alt: SITE_PHOTOS.oakville.alt },
+    SITE_PHOTOS.oakville,
     { src: "/manus-storage/apy_oakville_04_9dae40cb.jpg", alt: "Guests cuddling puppies at AfroPuppyYoga Oakville" },
     { src: "/manus-storage/apy_oakville_05_c8c23baf.jpg", alt: "Guest holding a puppy at AfroPuppyYoga Oakville" },
     { src: "/manus-storage/apy_oakville_06_9d9681f7.jpg", alt: "Oakville puppy yoga guests and puppies" },
