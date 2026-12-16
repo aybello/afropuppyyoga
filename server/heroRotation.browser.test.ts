@@ -11,7 +11,7 @@ it("keeps only the original priority photo in the first render without rotation 
   expect(HERO_ROTATION_INTERVAL).toBe(2000);
   expect(HERO_FADE_DURATION).toBe(600);
   expect(html).toContain('data-hero-photo="0"');
-  expect(EXTRA_HERO_PHOTOS).toHaveLength(55);
+  expect(EXTRA_HERO_PHOTOS).toHaveLength(53);
   for (const photo of EXTRA_HERO_PHOTOS) expect(html).not.toContain(photo.src);
   expect(html).not.toMatch(/(?:Pause|Resume) (?:photos|photo rotation)/);
 });
@@ -102,6 +102,7 @@ describeBrowser("homepage photo rotation runtime", () => {
     const alternatePaths = new Set(EXTRA_HERO_PHOTOS.map(photo => new URL(photo.src, url!).pathname));
     const firstAlternate = new URL(EXTRA_HERO_PHOTOS[0].src, url!).pathname;
     const alternateRequests: string[] = [];
+    const imageRequests: string[] = [];
     let primaryFailure = !!options.primaryFailure;
     let releaseAlternates: () => void = () => {};
     let releasePrimary: () => void = () => {};
@@ -112,6 +113,7 @@ describeBrowser("homepage photo rotation runtime", () => {
       const target = new URL(request.url());
       if (target.pathname.startsWith("/api/")) return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
       if (request.resourceType() === "image") {
+        imageRequests.push(target.pathname);
         const extra = alternatePaths.has(target.pathname);
         const first = extra && target.pathname === firstAlternate;
         const primary = !extra && /AByzDGho|zstgfhkhg|tkTWwpxw|apy_portrait_/.test(request.url());
@@ -135,7 +137,7 @@ describeBrowser("homepage photo rotation runtime", () => {
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
     await page.mouse.move(0, 0);
     await page.waitForTimeout(50);
-    return { context, page, hero, alternateRequests, releaseAlternates, releasePrimary, recoverPrimary: () => { primaryFailure = false; } };
+    return { context, page, hero, alternateRequests, imageRequests, releaseAlternates, releasePrimary, recoverPrimary: () => { primaryFailure = false; } };
   }
 
   async function expectNoRotationControl(page: any) {
@@ -153,8 +155,8 @@ describeBrowser("homepage photo rotation runtime", () => {
     return result;
   }
 
-  it("holds for two seconds, soft-fades numerically through all 56 photos and wraps without changing booking actions", async () => {
-    const { context, page, hero, alternateRequests } = await load();
+  it("holds for two seconds, soft-fades numerically through all 54 photos and wraps without changing booking actions", async () => {
+    const { context, page, hero, alternateRequests, imageRequests } = await load();
     try {
       const actions = await bookingActions(page);
       expect(actions.map(({ name, href, target }) => ({ name, href, target }))).toEqual([
@@ -167,7 +169,7 @@ describeBrowser("homepage photo rotation runtime", () => {
       expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(1);
       await expectNoRotationControl(page);
       const total = EXTRA_HERO_PHOTOS.length + 1;
-      expect(total).toBe(56);
+      expect(total).toBe(54);
       for (let before = 0; before < total; before++) {
         const after = (before + 1) % total;
         await waitForAlternates(hero, after);
@@ -186,7 +188,9 @@ describeBrowser("homepage photo rotation runtime", () => {
       await waitForAlternates(hero, 1);
       await expectLayerBudget(hero, true);
       expect(await hero.getAttribute("data-hero-photo")).toBe("0");
-      expect(new Set(alternateRequests).size).toBe(55);
+      expect(new Set(alternateRequests).size).toBe(EXTRA_HERO_PHOTOS.length);
+      expect(imageRequests).not.toContain("/manus-storage/public/apy-hero-img_4492-5876977962_222f673a.webp");
+      expect(imageRequests).not.toContain("/manus-storage/public/apy-hero-img_7225-fa16d071a9_c0594e64.webp");
       expect(await bookingActions(page)).toEqual(actions);
       await expectNoRotationControl(page);
     } finally { await context.close(); }
