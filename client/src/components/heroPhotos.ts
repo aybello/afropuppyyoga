@@ -632,5 +632,53 @@ export const EXTRA_HERO_PHOTOS: readonly HeroPhoto[] = [
     "width": 937,
     "height": 1250,
     "alt": "Guest with glasses cuddling a fluffy cream puppy beside their face at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_3058-cc547cd1f2_d236baa6.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Group of guests and children posing together with puppies after class at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_3076-c907f9ff0d_edb53c1a.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Guest and two children seated together cuddling a small black puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_3081-bce5e346e9_05f1ce22.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Smiling guest in grey activewear holding a grey and white puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_3167-bf2cec1a7d_b648396c.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Smiling guest seated with a grey puppy in their arms at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_3185-8a1786de19_36e4517c.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Guest seated in the studio holding a fluffy tricolour puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_3211-c4210228d4_b3b99c2e.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Smiling guest holding two grey puppies on a blue yoga mat at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_3242-2034e899d5_438a415d.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Two friends seated together holding fluffy tricolour puppies at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_3289-1cef1d83b4_2667f6d8.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Two guests seated on yoga mats cuddling tricolour puppies at AfroPuppyYoga"
   }
 ];
