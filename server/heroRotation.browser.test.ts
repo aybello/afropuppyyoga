@@ -11,8 +11,8 @@ it("keeps only the original priority photo in the first render without rotation 
   expect(HERO_ROTATION_INTERVAL).toBe(2000);
   expect(HERO_FADE_DURATION).toBe(600);
   expect(html).toContain('data-hero-photo="0"');
-  expect(EXTRA_HERO_PHOTOS).toHaveLength(104);
-  expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(104);
+  expect(EXTRA_HERO_PHOTOS).toHaveLength(112);
+  expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(112);
   // IMG_3545(1).JPEG is an exact duplicate: only the original may be rostered,
   // regardless of how parentheses or spaces are encoded in an asset filename.
   expect(EXTRA_HERO_PHOTOS.filter(photo => /img_3545/i.test(decodeURIComponent(photo.src))).map(photo => photo.src)).toEqual([
@@ -175,7 +175,7 @@ describeBrowser("homepage photo rotation runtime", () => {
       expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(1);
       await expectNoRotationControl(page);
       const total = EXTRA_HERO_PHOTOS.length + 1;
-      expect(total).toBe(105);
+      expect(total).toBe(113);
       const visited: number[] = [];
       for (let before = 0; before < total; before++) {
         const after = (before + 1) % total;
@@ -197,9 +197,20 @@ describeBrowser("homepage photo rotation runtime", () => {
       await expectLayerBudget(hero, true);
       expect(await hero.getAttribute("data-hero-photo")).toBe("0");
       expect(visited).toEqual([...Array.from({ length: EXTRA_HERO_PHOTOS.length }, (_, index) => index + 1), 0]);
-      expect(new Set(visited).size).toBe(105);
+      expect(new Set(visited).size).toBe(113);
       expect(new Set(alternateRequests).size).toBe(EXTRA_HERO_PHOTOS.length);
       expect([...new Set(alternateRequests)]).toEqual(EXTRA_HERO_PHOTOS.map(photo => photo.src));
+      // All eight newly added portraits must be requested during the full cycle.
+      expect(alternateRequests).toEqual(expect.arrayContaining([
+        "/manus-storage/public/apy-hero-img_3058-cc547cd1f2_d236baa6.webp",
+        "/manus-storage/public/apy-hero-img_3076-c907f9ff0d_edb53c1a.webp",
+        "/manus-storage/public/apy-hero-img_3081-bce5e346e9_05f1ce22.webp",
+        "/manus-storage/public/apy-hero-img_3167-bf2cec1a7d_b648396c.webp",
+        "/manus-storage/public/apy-hero-img_3185-8a1786de19_36e4517c.webp",
+        "/manus-storage/public/apy-hero-img_3211-c4210228d4_b3b99c2e.webp",
+        "/manus-storage/public/apy-hero-img_3242-2034e899d5_438a415d.webp",
+        "/manus-storage/public/apy-hero-img_3289-1cef1d83b4_2667f6d8.webp",
+      ]));
       expect([...new Set(imageRequests)].filter(path => /img_3545/i.test(decodeURIComponent(path)))).toEqual([
         "/manus-storage/public/apy-hero-img_3545-241498a5b6_71e27aee.webp",
       ]);
