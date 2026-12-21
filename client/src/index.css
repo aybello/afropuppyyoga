@@ -505,3 +505,40 @@
   .apy-seasonal-snow { display: none; }
   .apy-snowflake { animation: none; }
 }
+
+/* Static Christmas trim: unchanged header size, no flashing or layout movement. */
+.apy-christmas-logo-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.apy-christmas-logo-hat {
+  position: absolute;
+  width: 20px;
+  height: 17px;
+  top: -3px;
+  left: 4px;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+.apy-christmas-garland {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  right: 0;
+  height: 28px;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.apy-christmas-garland svg { display: block; flex: 0 0 calc(240px * 28 / 44); width: calc(240px * 28 / 44); height: 28px; }
+@media (min-width: 640px) {
+  .apy-christmas-logo-hat { width: 28px; height: 24px; top: -4px; left: 5px; }
+}
+@media (min-width: 1280px) {
+  .apy-christmas-logo-hat { width: 32px; height: 27px; top: -5px; left: 7px; }
+  .apy-christmas-garland { height: 32px; }
+  .apy-christmas-garland svg { flex-basis: calc(240px * 32 / 44); width: calc(240px * 32 / 44); height: 32px; }
+}

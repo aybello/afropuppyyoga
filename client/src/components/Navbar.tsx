@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { ChevronDownIcon, CloseIcon, MenuIcon } from "@/components/PublicIcons";
 import { trackCTAClick } from "@/hooks/useAnalytics";
 import { handleHomeSectionClick, homeSectionHref, scrollToHomeSection } from "./homeSectionNavigation";
+import { ChristmasGarland, ChristmasLogoHat, useChristmasDecorations } from "./ChristmasDecorations";
 
 const primaryLinks = [
   { label: "Home", href: "#home" },
@@ -38,7 +39,9 @@ export default function Navbar() {
   const mobileOverlayRef = useRef<HTMLDivElement>(null);
   const desktopStaffRef = useRef<HTMLAnchorElement>(null);
   const bookingRef = useRef<HTMLAnchorElement>(null);
-  const isSubPage = typeof window !== "undefined" && window.location.pathname !== "/";
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const isSubPage = pathname !== "/";
+  const christmas = useChristmasDecorations(pathname);
 
   useEffect(() => {
     const navigateToHash = () => scrollToHomeSection(window.location.hash);
@@ -125,7 +128,10 @@ export default function Navbar() {
               onClick={(e) => { if (!isSubPage) handleNavClick(e, "#home"); }}
               className="flex items-center min-h-11 gap-1.5 sm:gap-2.5 shrink-0 rounded-md"
             >
-              <img src={LOGO_URL} alt="AfroPuppyYoga" className="apy-nav-logo w-7 h-9 sm:w-10 sm:h-12 md:w-14 md:h-14 object-contain" />
+              <span className="apy-christmas-logo-mark">
+                <img src={LOGO_URL} alt="AfroPuppyYoga" className="apy-nav-logo w-7 h-9 sm:w-10 sm:h-12 md:w-14 md:h-14 object-contain" />
+                {christmas && <ChristmasLogoHat />}
+              </span>
               <div className="flex flex-col leading-none">
                 <span className="font-display font-medium text-xs sm:text-base md:text-2xl tracking-tight text-espresso">AfroPuppyYoga</span>
                 <span className="hidden sm:block mt-1.5 text-[9px] font-body tracking-[0.12em] uppercase text-brand-link">Ontario's #1 Puppy Yoga</span>
@@ -208,6 +214,7 @@ export default function Navbar() {
             </div>
           </nav>
         </div>
+        {christmas && !menuOpen && !moreOpen && <ChristmasGarland />}
       </header>
 
       <div ref={mobileOverlayRef} className={`apy-public-nav apy-mobile-overlay fixed inset-0 z-40 transition-opacity duration-150 ${menuOpen ? "visible opacity-100 pointer-events-auto" : "invisible opacity-0 pointer-events-none"}`}>
