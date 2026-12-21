@@ -449,3 +449,59 @@
   /* The two-row desktop hero already had a compact 1rem row gap. */
   .apy-homepage #home > .container { row-gap: 1rem; }
 }
+
+/* Christmas 2026: a clipped, click-through layer, never a layout or photo change. */
+.apy-snow-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+}
+.apy-snowflake {
+  position: absolute;
+  top: -2rem;
+  color: #fff;
+  opacity: 0;
+  animation-name: apyChristmasSnow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.apy-snowflake:nth-child(3n) { color: #e8b5c7; }
+.apy-snowflake svg { display: block; width: 100%; height: 100%; }
+.apy-snow-scene[data-hidden="true"] { visibility: hidden; }
+.apy-snow-scene[data-hidden="true"] .apy-snowflake { animation-play-state: paused; }
+.apy-snow-toggle {
+  position: fixed;
+  z-index: 31;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: max(0.75rem, env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ebcdd5;
+  border-radius: 999px;
+  background: #fefaf4;
+  color: #71574f;
+  font: 500 0.75rem/1.3 var(--font-body);
+}
+.apy-snow-toggle:hover { background: #fde9ef; }
+@keyframes apyChristmasSnow {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translate3d(var(--snow-drift), calc(100dvh + 4rem), 0) rotate(150deg); opacity: 0; }
+}
+@media (max-width: 639px) {
+  .apy-snowflake:nth-child(n + 13) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apy-seasonal-snow { display: none; }
+  .apy-snowflake { animation: none; }
+}

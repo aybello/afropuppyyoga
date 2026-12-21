@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { Loader2 } from "lucide-react";
 import { useMetaPixel } from "./hooks/useMetaPixel";
+import SeasonalSnow from "./components/SeasonalSnow";
 
 // Lazy load all pages so each page only loads its own code on demand
 const Home = lazy(() => import("./pages/Home"));
@@ -156,6 +157,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <SeasonalSnow />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
