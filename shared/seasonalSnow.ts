@@ -21,7 +21,7 @@ export function isSnowSeason(now: number): boolean {
 // Mobile displays only the first twelve. Every particle stays inside a clipped layer.
 export const SNOWFLAKES = Array.from({ length: 24 }, (_, index) => ({
   left: `${(index * 37 + 7) % 100}%`,
-  size: `${10 + (index % 4) * 3}px`,
+  size: `${16 + (index % 4) * 3}px`,
   duration: `${15 + (index % 7) * 2}s`,
   delay: `${-((index * 7) % 27)}s`,
   drift: `${index % 2 ? 24 : -24}px`,

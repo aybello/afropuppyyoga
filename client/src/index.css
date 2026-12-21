@@ -463,13 +463,13 @@
 .apy-snowflake {
   position: absolute;
   top: -2rem;
-  color: #fff;
+  color: #bc6b88;
   opacity: 0;
   animation-name: apyChristmasSnow;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
-.apy-snowflake:nth-child(3n) { color: #e8b5c7; }
+.apy-snowflake:nth-child(3n) { color: #fff; }
 .apy-snowflake svg { display: block; width: 100%; height: 100%; }
 .apy-snow-scene[data-hidden="true"] { visibility: hidden; }
 .apy-snow-scene[data-hidden="true"] .apy-snowflake { animation-play-state: paused; }
@@ -494,8 +494,8 @@
 .apy-snow-toggle:hover { background: #fde9ef; }
 @keyframes apyChristmasSnow {
   0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
-  8% { opacity: 0.6; }
-  90% { opacity: 0.6; }
+  8% { opacity: 0.8; }
+  90% { opacity: 0.8; }
   100% { transform: translate3d(var(--snow-drift), calc(100dvh + 4rem), 0) rotate(150deg); opacity: 0; }
 }
 @media (max-width: 639px) {

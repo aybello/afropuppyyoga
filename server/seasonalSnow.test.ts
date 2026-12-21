@@ -38,6 +38,16 @@ describe("snow decoration presentation", () => {
     expect(html).not.toMatch(/<img|<canvas|<a\b|<button|tabindex=|https?:/);
     for (const flake of SNOWFLAKES) expect(parseFloat(flake.left)).toBeLessThan(100);
   });
+  it("keeps snow visible on ivory with larger flakes and a rose-and-white mix", () => {
+    for (const flake of SNOWFLAKES) {
+      expect(parseFloat(flake.size)).toBeGreaterThanOrEqual(16);
+      expect(parseFloat(flake.size)).toBeLessThanOrEqual(25);
+    }
+    const css = source("client/src/index.css").split("/* Christmas 2026:")[1];
+    expect(css).toMatch(/\.apy-snowflake\s*\{[^}]*color: #bc6b88;/);
+    expect(css).toContain(".apy-snowflake:nth-child(3n) { color: #fff; }");
+    expect(css).toContain("8% { opacity: 0.8; }");
+  });
   it("signals hidden-tab pausing without changing page markup", () => {
     const html = renderToStaticMarkup(createElement(SnowfallScene, { hidden: true }));
     expect(html).toContain('data-hidden="true"');
