@@ -101,6 +101,9 @@ describe("five-star review count baseline", () => {
 
   it("renders the Experience stat without public methodology notes", () => {
     const html = renderToStaticMarkup(createElement(Experience));
+    expect(html).toContain("4,184+");
+    expect(html).toContain("Happy Participants");
+    expect(html).not.toContain("3,486");
     expect(html).toContain("546");
     expect(html).toContain("Five-Star Reviews");
     expect(html).not.toContain("Google + Luma");
