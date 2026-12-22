@@ -680,5 +680,65 @@ export const EXTRA_HERO_PHOTOS: readonly HeroPhoto[] = [
     "width": 937,
     "height": 1250,
     "alt": "Two guests seated on yoga mats cuddling tricolour puppies at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6524-7a26d562df_138e9048.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Smiling guest in a taupe sweatshirt cuddling a grey puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6502-51e5c26c54_bec86331.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Guest in black activewear smiling as a puppy nuzzles their cheek at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6499-72bb1ce38c_79e07143.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Guest wearing glasses holding a brown and white puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6453-3f249c9ec4_5a6f0139.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Guest gently cuddling a light-coloured puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6463-7032cb51b3_222f0cd2.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Smiling guest holding a light-coloured puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6434-bc189dc284_58dc789c.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Guest in navy activewear seated with a fluffy puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6435-93e74bcba6_9aded02f.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Smiling guest seated on a mat cuddling a fluffy puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6429-a6595d9295_bbf8fd8f.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Smiling guest holding a fluffy black and tan puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6375-f5a57724c7_a16e8d1a.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Guest seated on a yoga mat holding a cream puppy at AfroPuppyYoga"
+  },
+  {
+    "src": "/manus-storage/public/apy-hero-img_6585-73a9fab587_252f3bfe.webp",
+    "width": 937,
+    "height": 1250,
+    "alt": "Guest in a fleece jacket cuddling a grey puppy beside their face at AfroPuppyYoga"
   }
 ];

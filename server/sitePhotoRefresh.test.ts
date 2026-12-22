@@ -23,7 +23,7 @@ describe("distinct authentic static marketing photos", () => {
       expect(EXTRA_HERO_PHOTOS.some(hero => hero.src === photo.src)).toBe(true);
     }
     expect(source("shared/sitePhotos.ts")).not.toContain("import");
-    expect(EXTRA_HERO_PHOTOS).toHaveLength(112);
+    expect(EXTRA_HERO_PHOTOS).toHaveLength(122);
   });
 
   it("renders different experience-card photos with real dimensions and no form changes", () => {

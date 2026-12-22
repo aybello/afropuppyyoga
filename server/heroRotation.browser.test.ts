@@ -11,8 +11,8 @@ it("keeps only the original priority photo in the first render without rotation 
   expect(HERO_ROTATION_INTERVAL).toBe(2000);
   expect(HERO_FADE_DURATION).toBe(600);
   expect(html).toContain('data-hero-photo="0"');
-  expect(EXTRA_HERO_PHOTOS).toHaveLength(112);
-  expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(112);
+  expect(EXTRA_HERO_PHOTOS).toHaveLength(122);
+  expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(122);
   // IMG_3545(1).JPEG is an exact duplicate: only the original may be rostered,
   // regardless of how parentheses or spaces are encoded in an asset filename.
   expect(EXTRA_HERO_PHOTOS.filter(photo => /img_3545/i.test(decodeURIComponent(photo.src))).map(photo => photo.src)).toEqual([
@@ -175,7 +175,7 @@ describeBrowser("homepage photo rotation runtime", () => {
       expect(await hero.locator('img[fetchpriority="low"]').count()).toBe(1);
       await expectNoRotationControl(page);
       const total = EXTRA_HERO_PHOTOS.length + 1;
-      expect(total).toBe(113);
+      expect(total).toBe(123);
       const visited: number[] = [];
       for (let before = 0; before < total; before++) {
         const after = (before + 1) % total;
@@ -197,10 +197,10 @@ describeBrowser("homepage photo rotation runtime", () => {
       await expectLayerBudget(hero, true);
       expect(await hero.getAttribute("data-hero-photo")).toBe("0");
       expect(visited).toEqual([...Array.from({ length: EXTRA_HERO_PHOTOS.length }, (_, index) => index + 1), 0]);
-      expect(new Set(visited).size).toBe(113);
+      expect(new Set(visited).size).toBe(123);
       expect(new Set(alternateRequests).size).toBe(EXTRA_HERO_PHOTOS.length);
       expect([...new Set(alternateRequests)]).toEqual(EXTRA_HERO_PHOTOS.map(photo => photo.src));
-      // All eight newly added portraits must be requested during the full cycle.
+      // All eight portraits from the previous batch remain in the full cycle.
       expect(alternateRequests).toEqual(expect.arrayContaining([
         "/manus-storage/public/apy-hero-img_3058-cc547cd1f2_d236baa6.webp",
         "/manus-storage/public/apy-hero-img_3076-c907f9ff0d_edb53c1a.webp",

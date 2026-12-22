@@ -3,9 +3,12 @@ import { createHeroPhotoOrder, nextHeroPhoto } from "../shared/heroRotation";
 import { EXTRA_HERO_PHOTOS } from "../client/src/components/heroPhotos";
 
 describe("expanded homepage photo roster", () => {
-  it("keeps the two existing alternates and 110 uploaded portraits, excluding landscapes and duplicates", () => {
-    expect(EXTRA_HERO_PHOTOS).toHaveLength(112);
-    expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(112);
+  it("keeps the two existing alternates and 120 uploaded portraits, excluding landscapes and duplicates", () => {
+    expect(EXTRA_HERO_PHOTOS).toHaveLength(122);
+    expect(new Set(EXTRA_HERO_PHOTOS.map(photo => photo.src)).size).toBe(122);
+    for (const filename of ["6524", "6502", "6499", "6453", "6463", "6434", "6435", "6429", "6375", "6585"]) {
+      expect(EXTRA_HERO_PHOTOS.filter(photo => photo.src.includes(`img_${filename}-`))).toHaveLength(1);
+    }
     expect(EXTRA_HERO_PHOTOS.filter(photo => photo.src.includes("img_3545-"))).toHaveLength(1);
     for (const photo of EXTRA_HERO_PHOTOS) {
       expect(photo.src).toMatch(/^\/manus-storage\/public\/.+\.webp$/);
