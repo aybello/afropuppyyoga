@@ -17,6 +17,17 @@ describe("career discovery filters", () => {
     ]);
   });
 
+  it("finds the Hamilton movement listing by location and role without adding it to other cities", () => {
+    const hamilton = JOB_LISTINGS.find(job => job.id === "movement-instructor-hamilton");
+    expect(hamilton).toMatchObject({ title: "Movement Instructor", location: "Hamilton", locationCode: "HAM", pay: "CA$22/hr" });
+    expect(filterCareers(JOB_LISTINGS, "HAM", "all")).toContain(hamilton);
+    expect(filterCareers(JOB_LISTINGS, "all", "Movement Instructor")).toContain(hamilton);
+    expect(filterCareers(JOB_LISTINGS, "HAM", "Movement Instructor")).toEqual([hamilton]);
+    for (const city of ["KW", "GUE", "OAK", "REMOTE"]) {
+      expect(filterCareers(JOB_LISTINGS, city, "all")).not.toContain(hamilton);
+    }
+  });
+
   it("includes roles offered in more than one city in both locations", () => {
     for (const city of ["HAM", "KW"]) {
       expect(filterCareers(JOB_LISTINGS, city, "Puppy Specialist").map(job => job.id)).toEqual(["puppy-specialist"]);

@@ -516,7 +516,7 @@ const PAGES: Record<string, () => string> = {
     buildHtml({
       title: "Careers at AfroPuppyYoga | Join Our Team",
       description:
-        "Join AfroPuppyYoga. Movement Instructor jobs in Kitchener and Guelph, plus Puppy Monitor and Operations Specialist jobs in Guelph. Part-time wellness event roles.",
+        "Join AfroPuppyYoga. Movement Instructor jobs in Kitchener, Guelph and Hamilton, plus Puppy Monitor and Operations Specialist jobs in Guelph. Part-time wellness event roles.",
       canonical: `${BASE}/careers`,
       schema: [
         breadcrumb({ name: "Careers", url: `${BASE}/careers` }),
@@ -536,6 +536,7 @@ const PAGES: Record<string, () => string> = {
     <li>Yoga Instructor — Oakville</li>
     <li>Movement Instructor - Kitchener - CA$${MOVEMENT_INSTRUCTOR_HOURLY_PAY_CAD}/hour</li>
     <li>Movement Instructor - Guelph - CA$${MOVEMENT_INSTRUCTOR_HOURLY_PAY_CAD}/hour</li>
+    <li>Movement Instructor - Hamilton - CA$${MOVEMENT_INSTRUCTOR_HOURLY_PAY_CAD}/hour</li>
     <li>Puppy Monitor - Guelph - ${PUPPY_MONITOR_POSITION_TYPE} - ${PUPPY_MONITOR_PAY_LABEL}</li>
     <li>Operations Specialist - Guelph - CA$20/hour</li>
     <li>Puppy Monitor - Kitchener-Waterloo - ${PUPPY_MONITOR_POSITION_TYPE} - ${PUPPY_MONITOR_PAY_LABEL}</li>

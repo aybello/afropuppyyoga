@@ -11,19 +11,34 @@ import { directEmployeeSchema, getApprovedNewHirePortalAccessPlan } from "./rout
 import { detectOfferLetterType } from "./signingPolicy";
 import { modulesForRole } from "../shared/trainingCatalog";
 import { buildNewRoleOnboardingEmail } from "./newRoleOnboardingEmail";
+import { getPublicSeoSnapshot } from "./seoRenderer";
+import { readFileSync } from "node:fs";
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("confirmed Kitchener and Guelph careers additions", () => {
-  it("contains exactly the four requested location and pay combinations", () => {
+describe("confirmed Kitchener, Guelph and Hamilton careers additions", () => {
+  it("contains exactly the five requested location and pay combinations", () => {
     expect(NEW_CAREERS_LISTINGS.map((job) => [job.title, job.location, job.pay])).toEqual([
       ["Movement Instructor", "Kitchener", "CA$22/hr"],
       ["Movement Instructor", "Guelph", "CA$22/hr"],
+      ["Movement Instructor", "Hamilton", "CA$22/hr"],
       ["Puppy Monitor", "Guelph", "CA$60/shift"],
       ["Operations Specialist", "Guelph", "CA$20/hr"],
     ]);
     expect(new Set(JOB_LISTINGS.map((job) => job.id)).size).toBe(JOB_LISTINGS.length);
     expect(JOB_LISTINGS.find((job) => job.id === "yoga-instructor-kw")?.pay).toBe("$22/hr");
+  });
+
+  it("includes Hamilton in client metadata and crawler careers copy at the unchanged rate", () => {
+    const description = "Movement Instructor jobs in Kitchener, Guelph and Hamilton";
+    const clientSource = readFileSync(new URL("../client/src/pages/Careers.tsx", import.meta.url), "utf8");
+    expect(clientSource).toContain(description);
+    const html = getPublicSeoSnapshot("/careers");
+    expect(html).toContain(description);
+    for (const city of ["Kitchener", "Guelph", "Hamilton"]) {
+      expect(html).toContain(`<li>Movement Instructor - ${city} - CA$22/hour</li>`);
+    }
+    expect(html).toContain("Apply with a resume and video introduction.");
   });
 
   it.each(NEW_CAREERS_LISTINGS)("renders $id with an Apply action, approved pay and a working anchor", (job) => {

@@ -19,11 +19,11 @@ const renderMovementOffer = (savedPay?: number | null) =>
 const movementListings = NEW_CAREERS_LISTINGS.filter((listing) => listing.title === "Movement Instructor");
 
 describe("Movement Instructor CA$22 hourly rate", () => {
-  it("publishes CA$22 on both Movement Instructor cards", () => {
+  it("publishes CA$22 on all three Movement Instructor cards", () => {
     expect(MOVEMENT_INSTRUCTOR_HOURLY_PAY_CAD).toBe(22);
     expect(MOVEMENT_INSTRUCTOR_PAY_LABEL).toBe("CA$22/hr");
     expect(MOVEMENT_INSTRUCTOR_PAY_DESCRIPTION).toBe("CA$22 per hour");
-    expect(movementListings.map((listing) => listing.location).sort()).toEqual(["Guelph", "Kitchener"]);
+    expect(movementListings.map((listing) => listing.location).sort()).toEqual(["Guelph", "Hamilton", "Kitchener"]);
     for (const listing of movementListings) {
       expect(listing.pay).toBe("CA$22/hr");
       expect(listing.perks).toContain("CA$22 per hour");

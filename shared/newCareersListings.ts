@@ -8,6 +8,7 @@ export const NEW_CAREERS_LISTINGS = [
   ...[
     { id: "movement-instructor-kw", location: "Kitchener", locationCode: "KW" },
     { id: "movement-instructor-guelph", location: "Guelph", locationCode: "GUE" },
+    { id: "movement-instructor-hamilton", location: "Hamilton", locationCode: "HAM" },
   ].map((location) => ({
     ...location,
     title: "Movement Instructor",

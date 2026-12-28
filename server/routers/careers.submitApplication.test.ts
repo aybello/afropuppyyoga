@@ -112,11 +112,16 @@ describe("public careers application submission", () => {
 
   it.each([
     ["Movement Instructor", "KW"], ["Movement Instructor", "GUE"],
+    ["Movement Instructor", "HAM"],
     ["Puppy Monitor", "GUE"], ["Operations Specialist", "GUE"],
   ])("saves a %s application for %s with the existing submission flow", async (role, location) => {
     getDb.mockResolvedValue(createAuditDb().db);
     await expect(caller().submitApplication({ ...input, role, location })).resolves.toMatchObject({ success: true });
-    expect(createJobApplication).toHaveBeenCalledWith(expect.objectContaining({ role, location, status: "new" }));
+    expect(createJobApplication).toHaveBeenCalledWith(expect.objectContaining({
+      role, location, status: "new",
+      resumeUrl: input.resumeUrl, resumeKey: input.resumeKey,
+      videoUrl: input.videoUrl, videoKey: input.videoKey,
+    }));
   });
 
   it("saves a trimmed referral and includes it safely in both owner email formats", async () => {

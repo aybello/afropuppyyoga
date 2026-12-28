@@ -1614,7 +1614,7 @@ export default function Careers() {
   useSeoMeta({
     title: "Careers at AfroPuppyYoga | Join Our Team in Ontario",
     description:
-      "Movement Instructor jobs in Kitchener and Guelph, plus Puppy Monitor and Operations Specialist jobs in Guelph. Apply to AfroPuppyYoga with your resume and video.",
+      "Movement Instructor jobs in Kitchener, Guelph and Hamilton, plus Puppy Monitor and Operations Specialist jobs in Guelph. Apply to AfroPuppyYoga with your resume and video.",
     canonical: "https://afropuppyyoga.ca/careers",
   });
   const [selectedJob, setSelectedJob] = useState<CareerJob | null>(null);
