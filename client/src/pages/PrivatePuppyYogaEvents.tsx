@@ -13,7 +13,7 @@ const config: LocationConfig = {
   socialImage: LOCATION_SOCIAL_IMAGE,
   heroHeadline: "Private Puppy Yoga Events",
   heroSubline:
-    "Birthdays, bachelorettes, corporate wellness days, and more — choose guided movement or a supervised Puppy Play & Wellness Lounge without yoga, then plan the schedule and venue with us.",
+    "Plan a birthday, a bachelorette or a team event. Choose a private puppy yoga class or a supervised Puppy Play & Wellness Lounge without yoga.",
   heroPhoto: SITE_PHOTOS.privateEvents,
   heroBg:
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663446228701/TnRBecMtwf5qQkTJcvZpfJ/apy_hero_bg-aDMPriKGFaJ3ZgQKWVBv5n.webp",
@@ -33,8 +33,13 @@ const config: LocationConfig = {
     },
     {
       icon: "💼",
-      title: "Corporate Wellness Days",
-      desc: "Employee appreciation, team-building, and stress relief in one session. HR teams across Ontario choose APY for events their teams actually look forward to.",
+      title: "Corporate retreats & employee appreciation days",
+      desc: "Open an offsite with puppy yoga or let colleagues reserve short visits between shifts.",
+    },
+    {
+      icon: "📣",
+      title: "Product launches & brand activations",
+      desc: "Host small groups of guests in a puppy lounge, with separate space for product demos & photos.",
     },
     {
       icon: "🎓",

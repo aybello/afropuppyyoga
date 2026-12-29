@@ -262,6 +262,9 @@ export default function LocationPage({ config }: Props) {
                 <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
                   <a href="/private-events/quote#private-event-experiences" className="apy-primary-action min-h-12 px-7">Choose Your Experience <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" /></a>
                   <a href="/private-events/quote" className="inline-flex items-center justify-center min-h-12 px-6 py-3 border border-border text-espresso font-body font-medium text-sm rounded-full hover:bg-blush transition-colors motion-reduce:transition-none">Request a Quote</a>
+                  <a href="/corporate-puppy-yoga" className="inline-flex min-h-12 items-center justify-center gap-2 text-brand-link font-body font-semibold text-sm underline underline-offset-4">
+                    Team &amp; brand events <ArrowRight size={16} aria-hidden="true" />
+                  </a>
                 </div>
               ) : (
                 <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">

@@ -121,9 +121,16 @@ export default function Hero({ initialHeroImageState = INITIAL_HERO_IMAGE_STATE 
             <span aria-hidden="true" className="text-[#B83F67] text-xl tracking-[0.08em]">★★★★★</span>
             <span>{FIVE_STAR_REVIEW_COUNT} five-star reviews</span>
           </div>
-          <p className="font-body text-[#66514A] text-sm leading-relaxed mt-4 max-w-lg">
-            Trusted by universities, brands, and wellness communities across Ontario.
-          </p>
+          <a
+            href="/corporate-puppy-yoga"
+            onClick={() => trackCTAClick("Teams & brands | Hero")}
+            className="group mt-5 block max-w-lg border-t border-[#E8D8D0] pt-4 font-body text-sm leading-relaxed text-[#66514A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B52F5A]"
+          >
+            <span className="block font-semibold text-[#B52F5A] group-hover:underline underline-offset-4">
+              Plan a team or brand event <span aria-hidden="true">→</span>
+            </span>
+            Corporate retreats, product launches, employee appreciation days &amp; brand activations.
+          </a>
         </div>
 
         <HeroPhotoRotation primaryReady={!heroImageFailed && loadedHeroImage === heroImage} primaryIsGolden={heroImageIndex >= 3} className="relative w-full max-w-xl mx-auto overflow-hidden rounded-t-[50%] bg-[#FDE9EF] aspect-[3/4] lg:aspect-[4/5] lg:col-start-2 lg:row-start-1 lg:row-span-2">

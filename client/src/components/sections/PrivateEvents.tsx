@@ -16,9 +16,10 @@ const EVENTS_IMG = publicPortraitUrl(SITE_PHOTOS.homePrivateEvents.src);
 const eventTypes = [
   {
     icon: Building2,
-    title: "Corporate Wellness",
-    desc: "Boost team morale, melt stress, and spark real connection. Perfect for mental health days, creative offsites, and team appreciation events.",
-    tag: "Team Building",
+    title: "Corporate & brand events",
+    desc: "Book us for corporate retreats, employee appreciation days, product launches & brand activations. Choose guided movement or short, supervised puppy visits.",
+    tag: "Teams & brands",
+    href: "/corporate-puppy-yoga",
   },
   {
     icon: PartyPopper,
@@ -29,10 +30,10 @@ const eventTypes = [
 ];
 
 const includes = [
-  "45–60 min yoga class with adorable puppies",
-  "Certified yoga instructors & event hosts",
-  "All mats, props & cleanup provided",
-  "Custom playlists and Afro-inspired ambiance",
+  "Private puppy yoga or a supervised puppy lounge",
+  "Event hosts, puppy handlers & scheduled rest breaks",
+  "An instructor, mats & music for yoga sessions",
+  "Setup & cleanup for your agreed space",
   "Photography, refreshments & merchandise depend on your package",
 ];
 
@@ -69,12 +70,12 @@ export default function PrivateEvents() {
                 <div className="w-8 h-px bg-[#EBCDD5]" />
               </div>
               <h2 className="font-display text-4xl md:text-5xl lg:text-6xl font-medium text-[#34221D] mb-6">
-                Host an Experience
+                Puppy yoga &amp; lounges
                 <br />
-                <span className="italic text-[#B83F67]">They'll Never Forget</span>
+                <span className="italic text-[#B83F67]">for private events</span>
               </h2>
               <p className="font-body text-[#34221D]/70 text-lg max-w-2xl leading-relaxed">
-                Whether you're planning a corporate wellness day, team bonding session, birthday party, or bachelorette — AfroPuppyYoga brings joy, connection, and a whole lot of puppy cuddles to your event.
+                Gather your team, introduce a new product or celebrate with friends. We’ll help you plan a private class or a puppy lounge at an approved Ontario venue.
               </p>
             </div>
           </FadeUp>
@@ -98,6 +99,15 @@ export default function PrivateEvents() {
                   </div>
                 </div>
                 <p className="font-body text-[#34221D]/65 leading-relaxed">{event.desc}</p>
+                {event.href && (
+                  <a
+                    href={event.href}
+                    onClick={() => trackCTAClick("Teams & brands | Private events")}
+                    className="mt-2 inline-flex min-h-11 items-center gap-2 font-body font-semibold text-[#B52F5A] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+                  >
+                    Explore team &amp; brand events <span aria-hidden="true">→</span>
+                  </a>
+                )}
               </div>
             </FadeUp>
           ))}
@@ -139,7 +149,7 @@ export default function PrivateEvents() {
                 ))}
               </div>
               <p className="font-body text-[#34221D]/65 text-sm mt-6 leading-relaxed">
-                We'll come to your location and transform your event into a feel-good memory filled with laughter, connection, and plenty of tail wags.
+                Share your venue &amp; preferred date. We’ll confirm the space, travel needs &amp; puppy arrangements before booking.
               </p>
             </div>
           </FadeUp>
@@ -157,7 +167,7 @@ export default function PrivateEvents() {
               Book Your Private Event
             </a>
             <p className="font-body text-[#34221D]/65 text-sm mt-5">
-              Get an instant quote in 60 seconds — no commitment required.
+              Get a planning estimate for studio yoga or request a custom quote for your event.
             </p>
             <p className="font-body text-[#34221D]/65 text-xs mt-2">
               Questions?{" "}
