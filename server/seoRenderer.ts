@@ -1,4 +1,5 @@
 import { SITE_PHOTOS } from "../shared/sitePhotos";
+import { BUSINESS_EVENTS, businessQuoteUrl } from "../shared/businessEvents";
 /**
  * SEO Dynamic Renderer
  *
@@ -454,6 +455,7 @@ const PAGES: Record<string, () => string> = {
       <li>Baby showers</li>
       <li>Girls' nights out</li>
     </ul>
+    <p><a href="/corporate-puppy-yoga">Corporate retreats, product launches, employee appreciation days &amp; brand activations</a></p>
     <p><a href="/private-events/quote">Request a Private Event Quote</a></p>
   </section>
 
@@ -790,8 +792,9 @@ const PAGES: Record<string, () => string> = {
   <nav><a href="/">Home</a> &rsaquo; <a href="/corporate-puppy-yoga">Corporate Puppy Yoga</a></nav>
 </header>
 <main>
-  <h2>Ontario's Most Unique Corporate Wellness Activity</h2>
-  <p>AfroPuppyYoga brings guided movement, adorable ethically-sourced puppies, and a feel-good curated soundtrack directly to your team. Whether you're planning an employee appreciation day, a mental health initiative, a team-building retreat, or a company milestone celebration — a corporate puppy yoga session is an experience your team will talk about for years.</p>
+  <h2>Puppy yoga &amp; lounges for teams &amp; brands</h2>
+  <p>Choose an event to start a custom quote. We’ll confirm your venue, timing &amp; group size before booking.</p>
+  <ul>${BUSINESS_EVENTS.map(event => `<li><a href="${businessQuoteUrl(event.slug)}">${event.title}</a> ${event.description.replaceAll("&", "&amp;")}</li>`).join("")}</ul>
   <p>We have hosted corporate wellness events for teams from Manulife, Wilfrid Laurier University, University of Waterloo, McMaster University, University of Guelph, Brock University, F45 Training, and Scribenote. Groups from 6 to 50+ welcome.</p>
 
   ${PRIVATE_EVENT_EXPERIENCES_HTML}
@@ -923,6 +926,7 @@ const PAGES: Record<string, () => string> = {
 </header>
 <main>
   <h2>Make Any Occasion Unforgettable with a Private Puppy Yoga Event</h2>
+  <p><a href="/corporate-puppy-yoga">Explore corporate retreats, employee appreciation days, product launches &amp; brand activations.</a></p>
   <p>AfroPuppyYoga brings the puppies, the yoga, and the good vibes directly to your private event. Whether you're celebrating a birthday, planning a bachelorette, organizing a corporate wellness day, or hosting a student group — a private puppy yoga session is an experience your guests will never forget.</p>
   <p>We serve groups from 6 to 50+ across ${PUBLIC_LOCATION_LIST}, Ontario, subject to venue, capacity and availability. Offsite events across the Greater Toronto Area are custom quoted.</p>
 

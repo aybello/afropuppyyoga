@@ -4,7 +4,9 @@ import { Link } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
-import { Check, ChevronDown } from "lucide-react";
+import { trackCTAClick } from "@/hooks/useAnalytics";
+import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
+import { BUSINESS_EVENTS, businessQuoteUrl } from "@shared/businessEvents";
 import { FIVE_STAR_REVIEW_COUNT } from "../../../shared/reviewMetrics";
 import { CORPORATE_SEO_TITLE, CORPORATE_SEO_COPY, DEFAULT_SOCIAL_IMAGE } from "@shared/prioritySeo";
 import { PUBLIC_LOCATION_COUNT, PUBLIC_LOCATION_LIST } from "@shared/publicLocations";
@@ -252,19 +254,18 @@ export default function Corporate() {
             <div className="flex items-center gap-3 mb-6">
               <div className="w-8 h-0.5 bg-primary" />
               <span className="text-brand-link font-body text-xs font-semibold tracking-widest uppercase">
-                Corporate Wellness
+                Corporate puppy yoga &amp; brand events
               </span>
               <div className="w-8 h-0.5 bg-primary" />
             </div>
             <h1 className="font-display font-medium text-[#34221D] text-[clamp(2.75rem,5vw,4.5rem)] leading-[1.08] tracking-[-0.035em] mb-6">
               Team Wellness That
               <br />
-              <span className="italic text-brand-link">Actually Works</span>
+              <span className="italic text-brand-link">Fits Your Event</span>
             </h1>
             <p className="font-body text-[#34221D]/80 text-lg leading-relaxed mb-8 max-w-xl">
-              Bring your team together with guided movement or supervised puppy
-              play without yoga. Plan a session, separate group sessions or
-              drop-in rotations across Ontario, subject to venue and availability.
+              Open a retreat with puppy yoga or host a supervised puppy lounge for a product launch, brand activation or employee appreciation day.
+              We handle setup, staffing, puppy breaks &amp; cleanup across Ontario.
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <Link href="/private-events/quote">
@@ -285,6 +286,38 @@ export default function Corporate() {
             className="w-full aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] object-cover rounded-t-[48%] rounded-b-2xl"
             fetchPriority="high"
           />
+        </div>
+      </section>
+
+      <section aria-labelledby="business-occasions" className="bg-[#FEFAF4] px-6 pb-12 md:pb-16">
+        <div className="max-w-6xl mx-auto border-t border-[#E8D8D0] pt-8 md:pt-10">
+          <h2 id="business-occasions" className="font-display text-3xl md:text-4xl font-medium tracking-tight scroll-mt-28">
+            What are you planning?
+          </h2>
+          <p className="font-body leading-relaxed text-[#71574F] mt-3 mb-6 max-w-2xl">
+            Choose an event to start a custom quote. We’ll confirm your venue, timing &amp; group size before booking.
+          </p>
+          <ul className="grid md:grid-cols-2 gap-x-12">
+            {BUSINESS_EVENTS.map(event => (
+              <li key={event.slug} className="border-t border-[#E8D8D0]">
+                <a
+                  href={businessQuoteUrl(event.slug)}
+                  onClick={() => trackCTAClick(`Corporate quote | ${event.eventType}`)}
+                  className="group flex items-start justify-between gap-4 h-full py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B52F5A]"
+                >
+                  <div>
+                    <h3 className="font-display text-2xl font-medium text-[#34221D] group-hover:text-[#B52F5A]">
+                      {event.title}<span className="sr-only">, start a quote</span>
+                    </h3>
+                    <p className="mt-2 font-body text-[#71574F] leading-relaxed">{event.description}</p>
+                  </div>
+                  <span className="shrink-0 grid place-items-center rounded-full w-11 h-11 bg-[#FDE9EF] text-[#34221D] group-hover:bg-[#F29CB8]">
+                    <ArrowUpRight size={20} aria-hidden="true" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

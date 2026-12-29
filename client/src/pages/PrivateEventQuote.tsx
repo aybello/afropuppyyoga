@@ -5,7 +5,8 @@ import { SITE_PHOTOS } from "@shared/sitePhotos";
    Final scope/date/delivery confirmed by APY; off-site travel quoted separately.
    Larger groups receive a custom quote, never an automatic session surcharge.
    ============================================================ */
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { BUSINESS_EVENTS, businessEventFromSearch } from "@shared/businessEvents";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { formatCanadianPhoneNumber, normalizeCanadianPhoneNumber } from "@shared/phone";
 import { estimatePrivateEventPackage, privateEventBandLabel, PRIVATE_EVENT_PRICE_NOTE, type PrivateEventPackageType } from "@shared/privateEventPricing";
@@ -45,6 +46,7 @@ import {
 
 const EVENT_TYPES = [
   "Corporate Wellness",
+  ...BUSINESS_EVENTS.map(event => event.eventType),
   "Birthday Party",
   "Bachelorette",
   "Baby Shower",
@@ -60,6 +62,7 @@ const LOCATIONS = [
   { value: "hamilton", label: "Hamilton" },
   { value: "burlington", label: "Burlington" },
   { value: "oakville", label: "Oakville" },
+  { value: "toronto", label: "Toronto" },
   { value: "other", label: "Other (specify in notes)" },
 ];
 
@@ -75,12 +78,30 @@ export default function PrivateEventQuote() {
   const [step, setStep] = useState<"form" | "quote" | "submitted">("form");
 
   // Form state
-  const [eventType, setEventType] = useState("");
+  const [occasion] = useState(() => businessEventFromSearch(
+    typeof window === "undefined" ? "" : window.location.search,
+  ));
+  const [eventType, setEventType] = useState<string>(occasion?.eventType ?? "");
   const [guests, setGuests] = useState("");
   const [locationKey, setLocationKey] = useState("");
   const [packageType, setPackageType] = useState<PrivateEventPackageType>("classic");
   const [helpChoosePackage, setHelpChoosePackage] = useState(false);
-  const [preferencesDraft, setPreferencesDraft] = useState<EventPreferencesDraft>(DEFAULT_EVENT_PREFERENCES);
+  const [preferencesDraft, setPreferencesDraft] = useState<EventPreferencesDraft>(() => {
+    if (!occasion) return DEFAULT_EVENT_PREFERENCES;
+    const lounge = occasion.experience === "puppy_lounge";
+    return {
+      ...DEFAULT_EVENT_PREFERENCES,
+      experience: occasion.experience,
+      venue: "client_venue",
+      schedule: lounge ? "drop_in" : "single",
+      durationMinutes: lounge ? "" : DEFAULT_EVENT_PREFERENCES.durationMinutes,
+    };
+  });
+  // Put keyboard focus at the requested section once the lazy route has mounted.
+  useEffect(() => {
+    if (!occasion || window.location.hash !== "#quote-form") return;
+    document.getElementById("quote-form")?.focus();
+  }, [occasion]);
   const [preferredDate, setPreferredDate] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -484,10 +505,12 @@ export default function PrivateEventQuote() {
                         </span>
                       </div>
                       <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#34221D] mb-2 [text-wrap:pretty]">
-                        Tell Us About Your Event
+                        {occasion?.eventType === eventType ? `Plan your ${eventType.toLowerCase()}` : "Tell Us About Your Event"}
                       </h2>
                       <p className="font-body text-[#34221D]/80">
-                        Choose your format and attendance to see a live planning budget. If your scope needs review, we’ll explain what to confirm for your final quote.
+                        {occasion?.eventType === eventType
+                          ? "We’ve suggested a format for your event. Adjust any detail below. We’ll confirm space, timing & travel in your custom quote."
+                          : "Choose your format and attendance to see a live planning budget. If your scope needs review, we’ll explain what to confirm for your final quote."}
                       </p>
                     </div>
 
@@ -502,14 +525,14 @@ export default function PrivateEventQuote() {
                         <EventPreferencesFields value={preferencesDraft} onChange={setPreferencesDraft} />
                         <div className="grid sm:grid-cols-2 gap-x-5 gap-y-6">
                           <div className="space-y-2">
-                            <Label className="font-body text-sm font-semibold text-[#34221D]">
+                            <Label htmlFor="event-type" className="font-body text-sm font-semibold text-[#34221D]">
                               Event Type *
                             </Label>
                             <Select
                               value={eventType}
                               onValueChange={setEventType}
                             >
-                              <SelectTrigger className="h-12 md:h-12 data-[size=default]:h-12 md:data-[size=default]:h-12 w-full min-w-0 bg-[#FEFAF4] text-base md:text-base text-[#34221D] border-[#AA365D]/70 focus:border-[#AA365D] focus-visible:border-[#AA365D] focus-visible:ring-[#AA365D]/20 rounded-xl placeholder:text-[#34221D]/60 data-[placeholder]:text-[#34221D]/60">
+                              <SelectTrigger id="event-type" className="min-h-12 data-[size=default]:h-auto w-full min-w-0 whitespace-normal text-left py-2 bg-[#FEFAF4] text-base md:text-base text-[#34221D] border-[#AA365D]/70 focus:border-[#AA365D] focus-visible:border-[#AA365D] focus-visible:ring-[#AA365D]/20 rounded-xl placeholder:text-[#34221D]/60 data-[placeholder]:text-[#34221D]/60">
                                 <SelectValue placeholder="Select event type" />
                               </SelectTrigger>
                               <SelectContent className="border-[#F29CB8]/40 bg-[#FEFAF4] text-[#34221D]">
